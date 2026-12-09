@@ -187,6 +187,9 @@ def lint_course(course: Course) -> list[LintIssue]:
             issues.append(LintIssue(quiz.get("id", module.get("id", "") + "q"),
                 module.get("title", module.get("id", "")) + " quiz", "warn",
                 f"only {len(qs)} quiz question(s); aim for 3–5 per module."))
+    if not course.manifest.get("glossary"):
+        issues.append(LintIssue("glossary", course.title, "warn",
+            "no `glossary` in course.json; define the course's key terms (term + one-sentence definition)."))
     return issues
 
 

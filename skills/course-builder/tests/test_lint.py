@@ -281,3 +281,11 @@ def test_non_english_lesson_without_a_warning_callout_is_flagged(sample_course_d
     body = "## Concurrencia\n\n" + ("Una gorutina es una unidad de trabajo ligera. " * 80)
     issues = _first_lesson_issues(_in_language(_course_with_body(sample_course_dir, body), "es"))
     assert any("[!WARNING]" in i.message for i in issues)
+
+
+def test_course_without_a_glossary_is_nudged_to_add_one(sample_course_dir: Path):
+    c = load_course(sample_course_dir)
+    bare = Course(manifest={k: v for k, v in c.manifest.items() if k != "glossary"}, bodies=c.bodies, source_dir=c.source_dir)
+    assert any(i.lesson_id == "glossary" and i.severity == "warn" for i in lint_course(bare))
+    full = Course(manifest={**c.manifest, "glossary": [{"term": "T", "definition": "D"}]}, bodies=c.bodies, source_dir=c.source_dir)
+    assert not any(i.lesson_id == "glossary" for i in lint_course(full))

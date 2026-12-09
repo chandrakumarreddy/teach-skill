@@ -284,6 +284,9 @@ Required: `prompt`, `solution`. Optional: `title`, `lang`, `starter`, `hints`, `
 ## FAQ (optional, course-level)
 
 `"faq": [ { "q": "Do I need to install anything?", "a": "No — everything runs in the page." } ]`
+
+`"glossary": [ { "term": "Goroutine", "definition": "A function running concurrently, scheduled by the Go runtime." } ]`
+adds a Glossary tab and one review card per term. Plain text, one sentence per definition.
 renders on the course outline under the "what's included" tiles (lessons, quizzes,
 challenges, playgrounds, illustrations, projects, duration, level — all counted
 automatically), alongside `outcomes` ("What you'll learn"), `prerequisites` and `audience`.

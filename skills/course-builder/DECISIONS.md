@@ -14,4 +14,6 @@
 - 2026-12-09: Removed scripts/build_library.py shim; the CLI is the only entry point — why: dead duplicate path shipped in every install
 - 2026-12-09: courses/go-routines-for-beginners is tracked; other courses/ stay ignored — why: SKILL.md and README cite it as the shipped sample
 - 2026-12-09: Optional course `language` tag; non-English lint uses [!WARNING] and check blocks, not English phrases; viewer chrome stays English — why: any-language courses; not: translating UI strings
+- 2026-12-09: Optional `glossary` [{term, definition}] in course.json; terms get a Glossary tab and join the review deck — why: one term list feeds both; not: in-lesson tooltips
+- 2026-12-09: Anki export is a tab-separated text download built in the viewer from the review deck — why: Anki imports it natively, works offline; not: .apkg or a CLI command
 - 2026-12-09: Prose floor counts 2 chars as a word in unspaced scripts (Han, kana, Thai, Lao, Khmer, Myanmar) — why: \w+ counted a whole CJK sentence as one word

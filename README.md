@@ -86,7 +86,9 @@ The assistant plans the course, shows you the outline, writes the lessons, check
 - **Coding exercises** with starter code, hints and a solution.
 - **A quiz** at the end of every module.
 - **At least five projects** to build on your own, from easy to one large final project.
-- **Extras**: flashcards, progress tracking, an optional weekly study plan, and a certificate when you finish.
+- **A glossary** of the course's key terms, each explained in one sentence.
+- **Flashcards** made from the quizzes and the glossary. You can review them in the page, or export them to [Anki](https://apps.ankiweb.net), a free flashcard app, with one button.
+- **Extras**: progress tracking, an optional weekly study plan, and a certificate when you finish.
 
 ### Courses from your own material
 

@@ -125,3 +125,12 @@ def test_language_is_optional_and_must_be_a_language_tag(sample_course_dir: Path
     m["language"] = "Spanish (Mexico)"
     with pytest.raises(CourseValidationError):
         validate_manifest(m)
+
+
+def test_glossary_is_optional_and_each_entry_needs_a_term_and_definition(sample_course_dir: Path):
+    m = _manifest(sample_course_dir)
+    m["glossary"] = [{"term": "Goroutine", "definition": "A lightweight thread managed by the Go runtime."}]
+    validate_manifest(m)
+    m["glossary"] = [{"term": "Goroutine"}]
+    with pytest.raises(CourseValidationError):
+        validate_manifest(m)

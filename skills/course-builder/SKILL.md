@@ -161,7 +161,7 @@ Write `course.json` in full before any lesson file: every module, every lesson e
 objectives, `type`, and its `sources` with `loc` when built from sources), the quizzes, and
 the projects (see `references/output-format.md`). Optionally — and recommended when the learner gave a time
 budget — include a **`studyPlan`** (a week-by-week schedule keyed to their hours/week and
-target duration), a **`faq`** (3–6 real questions a buyer would ask), and **`nextSteps`** (what to learn after this course, with a one-line why
+target duration), a **`faq`** (3–6 real questions a buyer would ask), a **`glossary`** (the course's key terms, each with a one-sentence definition; they also become review cards), and **`nextSteps`** (what to learn after this course, with a one-line why
 for each). All three are optional manifest fields.
 
 When building from sources, copy each record in `sources/index.json` into the manifest's

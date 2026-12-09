@@ -708,3 +708,7 @@ body{font-family:var(--ui);letter-spacing:-.003em}
 .faq{border-top:1px solid var(--line);padding:9px 0;font-size:14px}
 .faq summary{cursor:pointer;font-weight:600;color:var(--ink)}
 .faq div{color:var(--ink2);line-height:1.6}
+.glossary{margin-top:18px}
+.glossary dt{font-weight:600;color:var(--ink);margin-top:14px}
+.glossary dd{margin:4px 0 0;color:var(--ink2);line-height:1.6}
+.rev-export{margin-top:16px}

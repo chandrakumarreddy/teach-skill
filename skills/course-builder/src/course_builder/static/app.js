@@ -83,6 +83,7 @@ function openProject(pid){ view={name:"project", slug:view.slug, pid}; render();
 function openReview(){ revealAnswer=false; view={name:"review", slug:view.slug}; render(); scrollTop(); }
 function openCertificate(){ view={name:"certificate", slug:view.slug}; render(); scrollTop(); }
 function openNotes(){ view={name:"notes", slug:view.slug}; render(); scrollTop(); }
+function openGlossary(){ view={name:"glossary", slug:view.slug}; render(); scrollTop(); }
 function openDashboard(){ view={name:"dashboard"}; render(); scrollTop(); }
 function openLesson(mid,lid){ expandModule(view.slug,mid); view={name:"lesson", slug:view.slug, mid, lid}; render(); scrollTop(); }
 function openQuiz(mid){ expandModule(view.slug,mid); view={name:"quiz", slug:view.slug, mid}; render(); scrollTop(); }
@@ -109,6 +110,7 @@ function hashForView(v){
     case "review":      return base+"/review";
     case "certificate": return base+"/certificate";
     case "notes":       return base+"/notes";
+    case "glossary":    return base+"/glossary";
     case "lesson":      return base+"/lesson/"+encodeURIComponent(v.mid||"")+"/"+encodeURIComponent(v.lid||"");
     case "quiz":        return base+"/quiz/"+encodeURIComponent(v.mid||"");
     default:            return base;
@@ -125,7 +127,7 @@ function viewFromHash(){
     if(!allCourses().some(c => c.slug===slug)) return {name:"library"};   // unknown slug → home
     const sub=seg[2];
     if(!sub) return {name:"outline", slug};
-    if(sub==="map"||sub==="projects"||sub==="review"||sub==="certificate"||sub==="notes") return {name:sub, slug};
+    if(sub==="map"||sub==="projects"||sub==="review"||sub==="certificate"||sub==="notes"||sub==="glossary") return {name:sub, slug};
     if(sub==="project" && seg[3]) return {name:"project", slug, pid:seg[3]};
     if(sub==="lesson" && seg[3] && seg[4]) return {name:"lesson", slug, mid:seg[3], lid:seg[4]};
     if(sub==="quiz" && seg[3]) return {name:"quiz", slug, mid:seg[3]};
@@ -367,6 +369,7 @@ function courseTabs(c){
     tab(v==="map","openMap()",IC.map,"Map","")+
     tab(v==="projects"||v==="project","openProjects()",IC.wrench,"Projects","")+
     tab(v==="review","openReview()",IC.brain,"Review",due)+
+    ((c.glossary||[]).length?tab(v==="glossary","openGlossary()",IC.book,"Glossary",""):"")+
     tab(v==="notes","openNotes()",IC.note,"Notes",nNotes)+
     tab(v==="certificate","openCertificate()",IC.award,"Certificate","")+
   '</nav>';
@@ -380,7 +383,7 @@ function progRing(p){
     'stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'" transform="rotate(-90 16 16)"/></svg>';
 }
 function courseTopbar(c){
-  const home = view.name==="outline" || view.name==="map" || view.name==="projects" || view.name==="review" || view.name==="certificate" || view.name==="notes";
+  const home = view.name==="outline" || view.name==="map" || view.name==="projects" || view.name==="review" || view.name==="certificate" || view.name==="notes" || view.name==="glossary";
   let back;
   if(view.name==="project") back = '<button class="back" onclick="openProjects()">'+IC.chevL+' Back to projects</button>';
   else if(home) back = '<button class="back" onclick="openLibrary()">'+IC.chevL+' All courses</button>';
@@ -1063,6 +1066,7 @@ function reviewCards(c){
   c.modules.forEach((m,mi) => (m.quiz && m.quiz.questions || []).forEach(q => {
     cards.push({ id:c.slug+":"+q.id, front:q.prompt, back:q.options[q.answerIndex]+" — "+q.explanation, src:"Module "+(mi+1) });
   }));
+  (c.glossary||[]).forEach((g,i) => cards.push({ id:c.slug+":g"+i, front:g.term, back:g.definition, src:"Glossary" }));
   cardStore(c.slug).forEach(cc => cards.push({ id:c.slug+":"+cc.id, front:cc.front, back:cc.back, src:cc.src||"My card" }));
   return cards;
 }
@@ -1078,7 +1082,27 @@ function rateCard(cardId, quality){
   s.due=new Date(Date.now()+s.interval*86400000).toISOString();
   st[cardId]=s; saveReviewState(c.slug, st); revealAnswer=false; render();
 }
+function glossaryHTML(c){
+  const terms=(c.glossary||[]).slice().sort((a,b)=>a.term.localeCompare(b.term, c.language||"en"));
+  if(!terms.length) return '<div class="card"><h1 class="course-h">Glossary</h1><p class="course-meta">This course has no glossary.</p></div>';
+  return '<div class="card"><h1 class="course-h">Glossary</h1><p class="course-meta">'+terms.length+' key term'+(terms.length>1?"s":"")+' in this course</p><dl class="glossary">'+
+    terms.map(g=>'<dt>'+esc(g.term)+'</dt><dd>'+esc(g.definition)+'</dd>').join("")+'</dl></div>';
+}
+function ankiText(c){
+  const flat=s=>String(s||"").replace(/\s+/g," ").trim();
+  return ["#separator:tab","#html:false","#deck:"+flat(c.title)]
+    .concat(reviewCards(c).map(k=>flat(k.front)+"\t"+flat(k.back))).join("\n")+"\n";
+}
+function downloadAnki(){
+  const c=cur(); const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([ankiText(c)],{type:"text/plain"}));
+  a.download=c.slug+"-anki.txt"; document.body.appendChild(a); a.click(); a.remove();
+}
 function reviewHTML(c){
+  if(!reviewCards(c).length) return reviewBodyHTML(c);
+  return reviewBodyHTML(c)+'<div class="card rev-export"><button class="btn" onclick="downloadAnki()">Export to Anki</button> <span class="course-meta">Downloads every card as a text file. In Anki choose File, then Import.</span></div>';
+}
+function reviewBodyHTML(c){
   const due=dueCards(c); const total=reviewCards(c).length;
   if(!total) return '<div class="card"><h1 class="course-h">Review</h1><p class="course-meta">No review cards for this course yet.</p></div>';
   if(!due.length) return '<div class="card"><h1 class="course-h">Review</h1>'+
@@ -1385,6 +1409,7 @@ function render(){
   else if(view.name==="review") main=reviewHTML(c);
   else if(view.name==="certificate") main=certificateHTML(c);
   else if(view.name==="notes") main=notesHTML(c);
+  else if(view.name==="glossary") main=glossaryHTML(c);
   else main=outlineHTML(c);
   const lang=c.language||"en";
   const dir=RTL_LANGS.indexOf(lang.toLowerCase().split("-")[0])>=0?"rtl":"ltr";

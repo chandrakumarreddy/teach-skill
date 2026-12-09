@@ -87,6 +87,10 @@ R.dir=document.querySelector('main').dir;
 location.hash='#/course/sample-basics';
 await W(600);
 R.outline=document.body.innerText;
+R.anki=ankiText(cur());
+location.hash='#/course/sample-basics/glossary';
+await W(600);
+R.glossary=document.querySelector('main').innerText;
 """
 
 
@@ -124,6 +128,7 @@ def probe_result(tmp_path_factory) -> dict:
     manifest = json.loads((course / "course.json").read_text())
     lesson = manifest["modules"][0]["lessons"][0]
     manifest["language"] = "ar"
+    manifest["glossary"] = [{"term": "Reducer", "definition": "A function that\tfolds a list\ninto one value."}]
     manifest["sources"] = [{"id": "s1", "title": "The Handbook", "kind": "pdf"}]
     lesson["sources"] = [{"id": "s1", "loc": "pp. 3-4"}]
     (course / "course.json").write_text(json.dumps(manifest))
@@ -180,3 +185,17 @@ def test_course_outline_shows_counts_and_sources(probe_result: dict):
 def test_course_content_carries_its_language_and_direction(probe_result: dict):
     assert probe_result["lang"] == "ar"
     assert probe_result["dir"] == "rtl"
+
+
+def test_glossary_page_lists_terms_and_definitions(probe_result: dict):
+    assert "Reducer" in probe_result["glossary"]
+    assert "folds a list" in probe_result["glossary"]
+
+
+def test_anki_export_is_one_tab_separated_card_per_line(probe_result: dict):
+    lines = probe_result["anki"].splitlines()
+    assert lines[0] == "#separator:tab"
+    cards = [l.split("\t") for l in lines if not l.startswith("#")]
+    assert all(len(c) == 2 and c[0] and c[1] for c in cards)
+    assert ["Reducer", "A function that folds a list into one value."] in cards
+    assert len(cards) > 1
