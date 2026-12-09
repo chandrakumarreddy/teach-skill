@@ -1,0 +1,566 @@
+{
+  "schemaVersion": "1.0",
+  "slug": "go-routines-for-beginners",
+  "title": "Go Routines for Beginners",
+  "topic": "Go routines for beginners",
+  "subtitle": "Run things concurrently in Go without getting burned \u2014 goroutines, waiting, and channels.",
+  "difficulty": "beginner",
+  "audience": "Developers who know basic Go syntax but haven't used goroutines or channels.",
+  "estimatedMinutes": 68,
+  "prerequisites": [
+    "Basic Go: functions and structs",
+    "Can run a program with go run"
+  ],
+  "outcomes": [
+    "Start goroutines safely",
+    "Wait for them with WaitGroup",
+    "Pass data over channels"
+  ],
+  "modules": [
+    {
+      "id": "m1",
+      "title": "Goroutines: Doing Things at Once",
+      "summary": "What a goroutine is and the mistake that loses its work.",
+      "lessons": [
+        {
+          "id": "m1l1",
+          "title": "What a goroutine is",
+          "file": "lessons/m1l1.md",
+          "estimatedMinutes": 7,
+          "objectives": [
+            "Start a goroutine with go",
+            "Explain how it differs from a normal call"
+          ]
+        },
+        {
+          "id": "m1l2",
+          "title": "Waiting with WaitGroup",
+          "file": "lessons/m1l2.md",
+          "estimatedMinutes": 8,
+          "objectives": [
+            "Explain why main exiting kills goroutines",
+            "Use sync.WaitGroup to wait"
+          ]
+        },
+        {
+          "id": "m1l3",
+          "title": "Practice: wait for the squares",
+          "file": "lessons/m1l3.md",
+          "estimatedMinutes": 10,
+          "objectives": [
+            "Fix a program whose main exits before its goroutines finish",
+            "Apply Add, defer Done and Wait in the right places"
+          ],
+          "type": "challenge"
+        }
+      ],
+      "quiz": {
+        "id": "m1q",
+        "questions": [
+          {
+            "id": "m1q1",
+            "prompt": "What does putting go before a call do?",
+            "options": [
+              "Runs it and waits",
+              "Runs it concurrently and continues immediately",
+              "Never runs it"
+            ],
+            "answerIndex": 1,
+            "explanation": "go f() starts f in a new goroutine and returns right away."
+          },
+          {
+            "id": "m1q2",
+            "prompt": "Correct WaitGroup order for one goroutine?",
+            "options": [
+              "Wait() then Add(1)",
+              "Add(1) before launch, Done() inside, Wait() after",
+              "Only Done()"
+            ],
+            "answerIndex": 1,
+            "explanation": "Add before launch, Done (via defer) inside, Wait in the caller."
+          },
+          {
+            "id": "m1q3",
+            "prompt": "What happens if `main` returns while a goroutine you launched is still running?",
+            "options": [
+              "The program waits for it to finish",
+              "The program exits and the goroutine is killed mid-run",
+              "The goroutine is moved to a background queue"
+            ],
+            "answerIndex": 1,
+            "explanation": "When main returns the process exits immediately, taking any still-running goroutines with it \u2014 which is why you must wait (e.g. with a WaitGroup)."
+          },
+          {
+            "id": "m1q4",
+            "prompt": "Why pass the loop variable as an argument to the goroutine \u2014 `go func(n int){...}(i)`?",
+            "options": [
+              "It runs faster",
+              "So each goroutine captures its own copy instead of sharing one variable",
+              "It's required syntax for goroutines"
+            ],
+            "answerIndex": 1,
+            "explanation": "Passing it as a parameter gives each goroutine its own copy; closing over the shared loop variable can make them all observe the same final value."
+          }
+        ]
+      }
+    },
+    {
+      "id": "m2",
+      "title": "Channels: Talking Between Goroutines",
+      "summary": "Pass values safely; understand blocking.",
+      "lessons": [
+        {
+          "id": "m2l1",
+          "title": "Sending and receiving",
+          "file": "lessons/m2l1.md",
+          "estimatedMinutes": 8,
+          "objectives": [
+            "Create a channel and send/receive",
+            "Explain why an unbuffered send blocks"
+          ]
+        },
+        {
+          "id": "m2l2",
+          "title": "Closing and ranging",
+          "file": "lessons/m2l2.md",
+          "estimatedMinutes": 7,
+          "objectives": [
+            "Close a channel when done",
+            "Use range to receive until closed"
+          ]
+        },
+        {
+          "id": "m2l3",
+          "title": "Practice: a stream that ends",
+          "file": "lessons/m2l3.md",
+          "estimatedMinutes": 8,
+          "objectives": [
+            "Write a producer that sends a stream of values",
+            "Close a channel from the sender so range can finish"
+          ],
+          "type": "challenge"
+        }
+      ],
+      "quiz": {
+        "id": "m2q",
+        "questions": [
+          {
+            "id": "m2q1",
+            "prompt": "Unbuffered send with no receiver yet?",
+            "options": [
+              "Value is dropped",
+              "Send blocks until someone receives",
+              "Returns an error"
+            ],
+            "answerIndex": 1,
+            "explanation": "An unbuffered channel hands the value directly; the send blocks until a receiver is ready."
+          },
+          {
+            "id": "m2q2",
+            "prompt": "Who closes a channel?",
+            "options": [
+              "The receiver",
+              "The sender, when done sending",
+              "Nobody"
+            ],
+            "answerIndex": 1,
+            "explanation": "The sender closes to signal no more values; closing elsewhere or sending after close panics."
+          },
+          {
+            "id": "m2q3",
+            "prompt": "A send on an unbuffered channel with no goroutine ready to receive will:",
+            "options": [
+              "Drop the value",
+              "Block until a receiver is ready",
+              "Return an error"
+            ],
+            "answerIndex": 1,
+            "explanation": "Unbuffered channels hand the value directly from sender to receiver, so the send blocks until someone is receiving."
+          },
+          {
+            "id": "m2q4",
+            "prompt": "Who should close a channel?",
+            "options": [
+              "The receiver, when it's done reading",
+              "The sender, when no more values will be sent",
+              "Whichever goroutine finishes first"
+            ],
+            "answerIndex": 1,
+            "explanation": "Only the sender knows when the last value has gone out, so closing is the sender's responsibility; closing from a receiver or sending after close panics."
+          }
+        ]
+      }
+    },
+    {
+      "id": "m3",
+      "title": "Putting It Together",
+      "summary": "A tiny worker pool using everything so far.",
+      "lessons": [
+        {
+          "id": "m3l1",
+          "title": "A minimal worker pool",
+          "file": "lessons/m3l1.md",
+          "estimatedMinutes": 8,
+          "objectives": [
+            "Fan work to N goroutines over a channel",
+            "Collect results without races"
+          ]
+        },
+        {
+          "id": "m3l2",
+          "title": "Practice: a worker pool that finishes",
+          "file": "lessons/m3l2.md",
+          "estimatedMinutes": 12,
+          "objectives": [
+            "Find and fix a worker-pool deadlock",
+            "Close jobs from the feeder and results from a coordinator"
+          ],
+          "type": "challenge"
+        }
+      ],
+      "quiz": {
+        "id": "m3q",
+        "questions": [
+          {
+            "id": "m3q1",
+            "prompt": "Why send jobs over a channel to workers?",
+            "options": [
+              "It is the only way to call a function",
+              "It hands each job to exactly one ready worker safely",
+              "It makes the program single-threaded"
+            ],
+            "answerIndex": 1,
+            "explanation": "A shared jobs channel distributes work; each value is received by exactly one worker, no locks needed."
+          },
+          {
+            "id": "m3q2",
+            "prompt": "In a worker pool, why must `close(jobs)` come before `wg.Wait()`?",
+            "options": [
+              "To free memory sooner",
+              "So each worker's range loop ends and calls Done, letting Wait return",
+              "Order doesn't matter"
+            ],
+            "answerIndex": 1,
+            "explanation": "Closing jobs ends the workers' range loops so they reach Done; if you Wait first, the workers block on an open channel forever and you deadlock."
+          },
+          {
+            "id": "m3q3",
+            "prompt": "Who should close the results channel in a worker pool?",
+            "options": [
+              "The first worker to finish",
+              "Each worker after its last send",
+              "A coordinator after wg.Wait() confirms all workers are done"
+            ],
+            "answerIndex": 2,
+            "explanation": "No single worker knows when the others are done; a coordinator that waits for all workers, then closes results, avoids a send-on-closed-channel panic."
+          }
+        ]
+      }
+    }
+  ],
+  "projects": [
+    {
+      "id": "p1",
+      "title": "Concurrent URL Health Checker",
+      "summary": "Check a list of URLs in parallel and report status, latency, and failures.",
+      "difficulty": "beginner",
+      "estimatedHours": 4,
+      "skills": [
+        "goroutines",
+        "WaitGroup",
+        "context timeouts",
+        "error handling"
+      ],
+      "techStack": [
+        "Go",
+        "net/http",
+        "context"
+      ],
+      "scenario": "Your team has 200 internal endpoints. A teammate asks for a small CLI that pings them all and prints which are slow or down \u2014 fast, because checking them one by one takes minutes.",
+      "requirements": [
+        "Read URLs from a file or stdin",
+        "Check all URLs concurrently, one goroutine per URL",
+        "Apply a per-request timeout with context so one slow host can't stall the run",
+        "Print status code, latency, and error (if any) for each URL",
+        "Exit non-zero if any check failed"
+      ],
+      "milestones": [
+        "Sequential version first: fetch one URL, print result",
+        "Wrap each fetch in a goroutine and wait for all with sync.WaitGroup",
+        "Add context.WithTimeout to each request and handle the deadline error",
+        "Collect results safely (channel or pre-sized slice indexed per URL)",
+        "Add a summary line and a non-zero exit on failures"
+      ],
+      "stretchGoals": [
+        "Cap concurrency with a semaphore so 10k URLs don't open 10k sockets",
+        "Add retries with exponential backoff for transient failures"
+      ],
+      "deliverables": [
+        "A single-binary CLI",
+        "A short README with usage"
+      ],
+      "interviewAngle": [
+        "Shows you can fan out work with goroutines and join with WaitGroup correctly (Add before launch, Done via defer).",
+        "Explains why per-request context timeouts matter \u2014 one hung host shouldn't block the whole run.",
+        "Likely follow-up: 'How would you stop opening unbounded connections?' \u2014 answer with a bounded worker pool or semaphore."
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Bounded Worker Pool with Graceful Shutdown",
+      "summary": "Process a stream of jobs with a fixed number of workers that drain cleanly on Ctrl-C.",
+      "difficulty": "intermediate",
+      "estimatedHours": 6,
+      "skills": [
+        "worker pools",
+        "channels",
+        "context cancellation",
+        "graceful shutdown"
+      ],
+      "techStack": [
+        "Go",
+        "context",
+        "os/signal"
+      ],
+      "scenario": "You're building an image-thumbnailing service. Work arrives faster than you can process it, and you must never run more than N jobs at once or the box falls over. On deploy, in-flight jobs must finish before the process exits.",
+      "requirements": [
+        "A jobs channel feeding exactly N worker goroutines",
+        "Workers range over the channel until it's closed",
+        "Handle SIGINT/SIGTERM: stop accepting new jobs, let in-flight jobs finish, then exit",
+        "No goroutine leaks after shutdown (verify the pool fully drains)"
+      ],
+      "milestones": [
+        "Define a Job type and a handle(job) function",
+        "Spawn N workers that consume a shared jobs channel",
+        "Use a WaitGroup so main waits for all workers to finish",
+        "Wire context cancellation from an os/signal handler",
+        "On signal: stop the producer, close jobs, Wait, then return"
+      ],
+      "stretchGoals": [
+        "Add a results channel and aggregate per-job outcomes",
+        "Expose pool depth and throughput as simple metrics"
+      ],
+      "deliverables": [
+        "A reusable worker-pool package",
+        "A demo main that simulates load"
+      ],
+      "interviewAngle": [
+        "Demonstrates the canonical Go worker-pool pattern and why a shared channel distributes work without locks.",
+        "Lets you discuss graceful shutdown \u2014 the difference between cancelling new work and abandoning in-flight work.",
+        "Common question: 'Who closes the channel?' \u2014 the producer, exactly once, after the last job."
+      ],
+      "definitionOfDone": [
+        "Exactly N workers run; never more, even under burst load",
+        "Ctrl-C stops new work but lets in-flight jobs finish",
+        "Program exits 0 with no leaked goroutines (verified)",
+        "README explains how to set N and run the demo",
+        "Repo pushed with a clear commit history"
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "Real-Time Log Fan-In Aggregator",
+      "summary": "Merge many concurrent log producers into one ordered output stream using select.",
+      "difficulty": "intermediate",
+      "estimatedHours": 5,
+      "skills": [
+        "fan-in",
+        "select",
+        "channel direction",
+        "timeouts"
+      ],
+      "techStack": [
+        "Go",
+        "time",
+        "select"
+      ],
+      "scenario": "Several services each emit log lines on their own channel. You need one consumer that merges them into a single stream, tags each line with its source, and flushes a heartbeat if everything goes quiet for 5 seconds.",
+      "requirements": [
+        "Start several producer goroutines, each sending on its own channel",
+        "A single consumer merges all channels (fan-in) into one output",
+        "Use select to read from whichever producer is ready",
+        "Emit a heartbeat line when no logs arrive for a timeout window",
+        "Shut down cleanly when all producers are done"
+      ],
+      "milestones": [
+        "Write one producer that sends timestamped lines",
+        "Fan-in two channels with a select loop",
+        "Generalize fan-in to N channels using a merge helper + WaitGroup",
+        "Add a time.After case to select for the heartbeat",
+        "Close the merged channel once all producers finish"
+      ],
+      "stretchGoals": [
+        "Add backpressure: drop or buffer when the consumer is slow",
+        "Order lines by timestamp within a small window"
+      ],
+      "deliverables": [
+        "A merge() helper package",
+        "A runnable demo"
+      ],
+      "interviewAngle": [
+        "Shows mastery of select and the fan-in pattern \u2014 a very common Go interview topic.",
+        "Lets you explain how time.After gives you timeouts inside a select without extra goroutines.",
+        "Follow-up: 'How do you avoid leaking the merge goroutines?' \u2014 close on producer completion, signalled by WaitGroup."
+      ]
+    },
+    {
+      "id": "p4",
+      "title": "Polite Concurrent Web Scraper",
+      "summary": "Crawl a site concurrently with rate limiting, de-duplication, and bounded depth.",
+      "difficulty": "advanced",
+      "estimatedHours": 8,
+      "skills": [
+        "semaphores",
+        "sync.Mutex / sync.Map",
+        "rate limiting",
+        "context"
+      ],
+      "techStack": [
+        "Go",
+        "net/http",
+        "golang.org/x/time/rate"
+      ],
+      "scenario": "You need to crawl a documentation site to build a search index, but you must not hammer the server (max 5 requests/second), must not visit the same URL twice, and must stop at depth 3.",
+      "requirements": [
+        "Fetch pages concurrently with a capped number of in-flight requests",
+        "Enforce a global rate limit across all workers",
+        "Track visited URLs so each is fetched at most once (thread-safe)",
+        "Respect a maximum crawl depth",
+        "Cancel the whole crawl cleanly via context"
+      ],
+      "milestones": [
+        "Fetch and parse links from one page",
+        "Add a visited set guarded by a mutex (or sync.Map)",
+        "Introduce a worker pool + semaphore to cap concurrency",
+        "Add a rate limiter shared by all workers",
+        "Thread context through so cancellation stops everything"
+      ],
+      "stretchGoals": [
+        "Persist results and resume an interrupted crawl",
+        "Honor robots.txt and per-host rate limits"
+      ],
+      "deliverables": [
+        "A crawler package with a clear API",
+        "A CLI that prints the URL graph"
+      ],
+      "interviewAngle": [
+        "Covers shared-state safety (mutex vs sync.Map) \u2014 a frequent source of data races.",
+        "Lets you reason about two different limits: concurrency (semaphore) vs throughput (rate limiter).",
+        "Strong race-detector story: 'I ran it under go test -race and fixed the visited-map race.'"
+      ]
+    },
+    {
+      "id": "p5",
+      "title": "In-Memory Pub/Sub Broker",
+      "summary": "Build a topic-based publish/subscribe broker with subscribe, unsubscribe, and no leaks.",
+      "difficulty": "advanced",
+      "estimatedHours": 8,
+      "skills": [
+        "channels",
+        "mutex",
+        "goroutine lifecycle",
+        "leak prevention"
+      ],
+      "techStack": [
+        "Go",
+        "sync",
+        "testing"
+      ],
+      "scenario": "An event-driven service needs an internal message bus: publishers send to a topic, any number of subscribers receive a copy, and subscribers can leave at any time without blocking publishers or leaking goroutines.",
+      "requirements": [
+        "Subscribe(topic) returns a channel that receives messages for that topic",
+        "Publish(topic, msg) delivers to all current subscribers",
+        "Unsubscribe stops delivery and closes the subscriber's channel",
+        "A slow subscriber must not block publishers (drop or buffer, your choice \u2014 justify it)",
+        "Closing the broker cleans up every goroutine and channel"
+      ],
+      "milestones": [
+        "Model topics \u2192 set of subscriber channels behind a mutex",
+        "Implement Publish that ranges over subscribers",
+        "Implement Subscribe/Unsubscribe with safe map mutation",
+        "Decide and implement a slow-subscriber policy (buffered channel or non-blocking send)",
+        "Add a Close() that tears everything down; verify with tests"
+      ],
+      "stretchGoals": [
+        "Wildcard topics (e.g. orders.*)",
+        "Benchmark throughput and tune buffer sizes"
+      ],
+      "deliverables": [
+        "A broker package with tests",
+        "A leak test using runtime.NumGoroutine before/after"
+      ],
+      "interviewAngle": [
+        "Demonstrates goroutine lifecycle ownership \u2014 who creates, who closes, who cleans up.",
+        "Lets you discuss the classic slow-consumer problem and the trade-offs of dropping vs buffering vs blocking.",
+        "Impressive close: 'I assert NumGoroutine returns to baseline after Close to prove no leaks.'"
+      ],
+      "capstone": true
+    }
+  ],
+  "studyPlan": [
+    {
+      "week": 1,
+      "focus": "Goroutines and waiting \u2014 start things concurrently and wait for them.",
+      "items": [
+        "What a goroutine is",
+        "Waiting with WaitGroup",
+        "Practice: wait for the squares",
+        "Module 1 quiz"
+      ],
+      "hours": 3
+    },
+    {
+      "week": 2,
+      "focus": "Channels \u2014 communicate and close streams safely.",
+      "items": [
+        "Sending and receiving",
+        "Closing and ranging",
+        "Practice: a stream that ends",
+        "Module 2 quiz"
+      ],
+      "hours": 3
+    },
+    {
+      "week": 3,
+      "focus": "Put it together \u2014 build a worker pool; tackle two projects.",
+      "items": [
+        "A minimal worker pool",
+        "Practice: a worker pool that finishes",
+        "Projects p1 and p2"
+      ],
+      "hours": 4
+    }
+  ],
+  "nextSteps": [
+    {
+      "title": "The sync package (Mutex, RWMutex, Once)",
+      "why": "Shared-state coordination for the cases channels don't fit."
+    },
+    {
+      "title": "context.Context",
+      "why": "Cancellation and deadlines across goroutines \u2014 the next thing every Go service needs."
+    },
+    {
+      "title": "The race detector (go test -race)",
+      "why": "Prove your concurrency is correct, not just that it runs."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Do I need Go installed to take this course?",
+      "a": "No. Lessons, quizzes and fill-ins work in the page, and each Go example's **Run** button shows the output of a real run. The page doesn't execute Go, so to check your own challenge answer or experiment further, install Go 1.22 or newer and run your file with `go run main.go`."
+    },
+    {
+      "q": "Which Go version do the examples assume?",
+      "a": "Go 1.22 or newer. That release gave each loop iteration its own variable, which one lesson discusses, and the worker-pool example uses `atomic.Int64`, added in Go 1.19."
+    },
+    {
+      "q": "Why do some example outputs say they vary between runs?",
+      "a": "The scheduler decides when each goroutine runs, so code that prints from several goroutines can print in a different order every time. Those examples say so and show one real run. Code that waits and then prints, or adds results up, gives the same output on every run."
+    },
+    {
+      "q": "How can I check my own concurrent code for bugs?",
+      "a": "Run it with the race detector: `go run -race main.go` or `go test -race ./...`. It reports two goroutines touching the same memory without synchronisation, which the starter of the first practice challenge does on purpose."
+    }
+  ]
+}

@@ -5,7 +5,8 @@ build/
 dist/
 .venv/
 .pytest_cache/
-courses/
+courses/*
+!courses/go-routines-for-beginners/
 !tests/fixtures/**
 *.course.json
 library.html

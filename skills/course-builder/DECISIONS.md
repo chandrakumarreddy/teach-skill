@@ -12,3 +12,4 @@
 - 2026-12-09: Viewer test drives headless Chromium via --dump-dom with the default profile — why: a fresh --user-data-dir hangs headless Brave here
 - 2026-12-09: Skill text and viewer copy name no specific agent or vendor — why: published as agent-agnostic skills; not: "Claude Code" branding
 - 2026-12-09: Removed scripts/build_library.py shim; the CLI is the only entry point — why: dead duplicate path shipped in every install
+- 2026-12-09: courses/go-routines-for-beginners is tracked; other courses/ stay ignored — why: SKILL.md and README cite it as the shipped sample
