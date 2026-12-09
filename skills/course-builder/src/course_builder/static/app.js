@@ -1366,6 +1366,7 @@ function dashboardHTML(){
   return h+'</div></div></main></div></div>';
 }
 
+const RTL_LANGS=["ar","he","fa","ur","ps","sd","yi","dv","ckb","ug"];
 function render(){
   const app=document.getElementById("app");
   recordActivity();
@@ -1385,7 +1386,9 @@ function render(){
   else if(view.name==="certificate") main=certificateHTML(c);
   else if(view.name==="notes") main=notesHTML(c);
   else main=outlineHTML(c);
-  app.innerHTML = courseTopbar(c)+'<div class="layout">'+courseSidebar(c)+'<main>'+main+'</main></div>';
+  const lang=c.language||"en";
+  const dir=RTL_LANGS.indexOf(lang.toLowerCase().split("-")[0])>=0?"rtl":"ltr";
+  app.innerHTML = courseTopbar(c)+'<div class="layout">'+courseSidebar(c)+'<main lang="'+esc(lang)+'" dir="'+dir+'">'+main+'</main></div>';
   if(view.name==="quiz") mountQuiz(c);
   if(view.name==="lesson") enhanceLesson();
   afterRender();

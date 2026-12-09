@@ -42,6 +42,10 @@ _FENCE = re.compile(r"```.*?```", re.DOTALL)
 # count real code examples while ignoring ```diagram and ```check authoring blocks.
 _FENCE_INFO = re.compile(r"```([^\n`]*)\n.*?```", re.DOTALL)
 _WORD = re.compile(r"\b\w+\b")
+_UNSPACED = re.compile("[\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff]")
+UNSPACED_CHARS_PER_WORD = 2
+WARNING_CALLOUT = "[!warning]"
+QUESTION_MARKS = ("?", "？", "؟")
 _WIDGET_FENCES = widgets.fences()
 _NON_CODE_FENCES = _WIDGET_FENCES | {"output"}
 _INTERACTIVE_FENCES = widgets.interactive_fences() | {"output"}
@@ -79,12 +83,15 @@ class LintIssue:
 
 def _prose_words(md: str) -> int:
     """Word count with fenced code blocks removed."""
-    return len(_WORD.findall(_FENCE.sub(" ", md)))
+    prose = _FENCE.sub(" ", md)
+    unspaced = len(_UNSPACED.findall(prose))
+    return len(_WORD.findall(_UNSPACED.sub(" ", prose))) + -(-unspaced // UNSPACED_CHARS_PER_WORD)
 
 
 def lint_course(course: Course) -> list[LintIssue]:
     """Return content-quality issues for every lesson in the course."""
     issues: list[LintIssue] = []
+    english = course.manifest.get("language", "en").lower().split("-")[0] == "en"
     declared = {s["id"] for s in course.manifest.get("sources", [])}
     if not declared and course.source_dir and (course.source_dir / "sources" / "index.json").exists():
         issues.append(LintIssue("sources", course.title, "error",
@@ -147,9 +154,12 @@ def lint_course(course: Course) -> list[LintIssue]:
                 issues.append(LintIssue(lid, title, "warn",
                     f"~{words} words of prose; aim for {TARGET_PROSE_WORDS}+ for real depth."))
 
-            if not any(h in low for h in PITFALL_HINTS):
+            if english and not any(h in low for h in PITFALL_HINTS):
                 issues.append(LintIssue(lid, title, "warn",
                     "no pitfalls/gotchas section found (add a 'Watch out:' note)."))
+            if not english and WARNING_CALLOUT not in low:
+                issues.append(LintIssue(lid, title, "warn",
+                    "no pitfalls section found (add a `> [!WARNING]` callout)."))
 
             has_example = ("```" in body) or ("\n>" in body) or any(h in low for h in EXAMPLE_HINTS)
             if not has_example:
@@ -166,7 +176,8 @@ def lint_course(course: Course) -> list[LintIssue]:
                     f"{TARGET_CODE_EXAMPLES}+ runnable snippets (worked example, a contrasting or "
                     f"broken-then-fixed pair, and a snippet in the exercise or pitfalls)."))
 
-            if not any(h in low for h in CHECK_HINTS) and "?" not in low[-240:]:
+            asks = any(q in low[-240:] for q in QUESTION_MARKS) or (not english and any(f == "check" for f, _ in blocks))
+            if not any(h in low for h in CHECK_HINTS) and not asks:
                 issues.append(LintIssue(lid, title, "warn",
                     "no check-for-understanding near the end."))
 

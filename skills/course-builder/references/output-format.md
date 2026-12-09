@@ -42,6 +42,8 @@ files and are referenced by path. Field reference:
 - `subtitle` (string) — one line; a good place to state the difficulty/audience assumption.
 - `topic` (string) — the raw topic the course was generated from.
 - `difficulty` (string) — `beginner` | `intermediate` | `advanced`.
+- `language` (string, optional) — language tag of the course content, e.g. `es`, `pt-BR`, `zh-CN`, `ar`.
+  Omit for English. Sets text direction in the viewer and switches the linter to language-neutral checks.
 - `audience` (string) — who this is for.
 - `estimatedMinutes` (integer) — sum of lesson estimates, roughly.
 - `prerequisites` (string[]) — what the learner should already know.

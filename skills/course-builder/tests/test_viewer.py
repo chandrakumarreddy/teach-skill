@@ -82,6 +82,8 @@ press('Show hint');
 R.hint=ch.querySelector('.ch-hints').textContent;
 R.raw=document.querySelectorAll('code.language-quiz,code.language-fill,code.language-challenge,code.language-output').length;
 R.lesson=document.body.innerText;
+R.lang=document.querySelector('main').lang;
+R.dir=document.querySelector('main').dir;
 location.hash='#/course/sample-basics';
 await W(600);
 R.outline=document.body.innerText;
@@ -121,6 +123,7 @@ def probe_result(tmp_path_factory) -> dict:
     course = courses_tree / "sample-basics"
     manifest = json.loads((course / "course.json").read_text())
     lesson = manifest["modules"][0]["lessons"][0]
+    manifest["language"] = "ar"
     manifest["sources"] = [{"id": "s1", "title": "The Handbook", "kind": "pdf"}]
     lesson["sources"] = [{"id": "s1", "loc": "pp. 3-4"}]
     (course / "course.json").write_text(json.dumps(manifest))
@@ -172,3 +175,8 @@ def test_course_outline_shows_counts_and_sources(probe_result: dict):
     outline = probe_result["outline"]
     assert "The Handbook" in outline
     assert "Challenges" in outline and "Quizzes" in outline
+
+
+def test_course_content_carries_its_language_and_direction(probe_result: dict):
+    assert probe_result["lang"] == "ar"
+    assert probe_result["dir"] == "rtl"

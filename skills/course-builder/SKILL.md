@@ -82,6 +82,13 @@ Gather or infer: **topic** (required), **difficulty** (`beginner` |
 mentions it — their **hours per week** and **target duration** (these drive an optional
 week-by-week study plan; see step 5).
 
+**Language.** Write the course in the language the learner asks for, or the language they
+wrote the request in. For anything but English set `language` in `course.json` to its tag
+(`es`, `hi`, `pt-BR`, `zh-CN`, `ar`). Translate everything the learner reads: titles, prose,
+quiz and widget text, project briefs. Keep ids, slugs, JSON keys, callout markers and code
+identifiers as they are. Mark pitfalls with a `> [!WARNING]` callout, since the linter cannot
+read translated headings. The viewer's own buttons and menus stay in English.
+
 If the topic is given, proceed with sensible defaults and state your assumptions in
 one line (e.g. "Building this as an *intermediate* course for backend engineers who
 already know SQL — say the word if you want a different level"). Ask **one**

@@ -115,3 +115,13 @@ def test_single_lesson_gate_fails_only_on_that_lessons_errors(courses_tree):
     assert main(["validate", str(course), "--lesson", "nope"]) == 1
     (course / "lessons" / "m1l1.md").write_text("## Tiny\n\nToo short.")
     assert main(["validate", str(course), "--lesson", "m1l1"]) == 1
+
+
+def test_language_is_optional_and_must_be_a_language_tag(sample_course_dir: Path):
+    m = _manifest(sample_course_dir)
+    for tag in ("es", "pt-BR", "zh-Hans-CN"):
+        m["language"] = tag
+        validate_manifest(m)
+    m["language"] = "Spanish (Mexico)"
+    with pytest.raises(CourseValidationError):
+        validate_manifest(m)

@@ -243,3 +243,41 @@ def test_viewer_handles_every_registered_widget():
     js = (Path(__file__).resolve().parent.parent / "src" / "course_builder" / "static" / "app.js").read_text()
     for kind in widgets.fences():
         assert "code.language-" + kind in js
+
+
+def _in_language(course: Course, language: str) -> Course:
+    return Course(manifest={**course.manifest, "language": language}, bodies=course.bodies, source_dir=course.source_dir)
+
+
+def _first_lesson_issues(course: Course):
+    lid = course.modules[0]["lessons"][0]["id"]
+    return [i for i in lint_course(course) if i.lesson_id == lid]
+
+
+def test_lesson_in_a_script_without_spaces_clears_the_prose_floor(sample_course_dir: Path):
+    body = "## 并发\n\n" + ("协程是由运行时调度的轻量级执行单元，创建成本远低于操作系统线程。" * 40)
+    issues = _first_lesson_issues(_in_language(_course_with_body(sample_course_dir, body), "zh-CN"))
+    assert not any("words of prose" in i.message for i in issues)
+
+
+def test_short_lesson_in_a_script_without_spaces_still_fails_the_floor(sample_course_dir: Path):
+    body = "## 并发\n\n" + ("协程很轻。" * 20)
+    issues = _first_lesson_issues(_in_language(_course_with_body(sample_course_dir, body), "zh-CN"))
+    assert any("hard minimum" in i.message and i.severity == "error" for i in issues)
+
+
+def test_non_english_lesson_is_not_judged_by_english_phrases(sample_course_dir: Path):
+    body = (
+        "## Concurrencia\n\n"
+        + ("Una gorutina es una unidad de trabajo ligera que planifica el entorno de ejecución. " * 50)
+        + "\n\n> [!WARNING]\n> Olvidar esperar a las gorutinas termina el programa antes de tiempo.\n\n"
+        + "```check\n{\"q\": \"¿Qué pasa si main termina?\", \"a\": \"El programa sale.\"}\n```\n"
+    )
+    issues = _first_lesson_issues(_in_language(_course_with_body(sample_course_dir, body), "es"))
+    assert not any("pitfalls" in i.message or "check-for-understanding" in i.message for i in issues)
+
+
+def test_non_english_lesson_without_a_warning_callout_is_flagged(sample_course_dir: Path):
+    body = "## Concurrencia\n\n" + ("Una gorutina es una unidad de trabajo ligera. " * 80)
+    issues = _first_lesson_issues(_in_language(_course_with_body(sample_course_dir, body), "es"))
+    assert any("[!WARNING]" in i.message for i in issues)
