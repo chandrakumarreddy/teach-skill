@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import base64
 import json
+import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Iterable
@@ -45,7 +46,8 @@ def _guard_inline_json(text: str) -> str:
 # Filename prefix -> CSS font-family. Drop a woff2 named like "jetbrains-mono.woff2"
 # or "plus-jakarta-sans.woff2" into static/fonts/ and it is base64-embedded into the
 # library at build time (fully offline). Absent files just fall back to the system stack.
-_FONT_FAMILIES = (("jetbrains-mono", "JetBrains Mono"), ("plus-jakarta-sans", "Plus Jakarta Sans"))
+_FONT_FAMILIES = (("jetbrains-mono", "JetBrains Mono"), ("inter", "Inter"))
+_FONT_WEIGHT = re.compile(r"-([1-9]00)-")
 
 
 def _font_face_css() -> str:
@@ -63,9 +65,11 @@ def _font_face_css() -> str:
         if not family:
             continue
         b64 = base64.b64encode(entry.read_bytes()).decode("ascii")
+        weight = _FONT_WEIGHT.search(name)
         rules.append(
-            "@font-face{font-family:'%s';font-style:normal;font-weight:100 900;"
-            "font-display:swap;src:url(data:font/woff2;base64,%s) format('woff2')}" % (family, b64)
+            "@font-face{font-family:'%s';font-style:normal;font-weight:%s;"
+            "font-display:swap;src:url(data:font/woff2;base64,%s) format('woff2')}"
+            % (family, weight.group(1) if weight else "100 900", b64)
         )
     return "\n".join(rules) + ("\n" if rules else "")
 

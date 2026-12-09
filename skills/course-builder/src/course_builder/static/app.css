@@ -5,8 +5,7 @@
     --sel:#EEF0FE; --accent:#6366F1; --accent-d:#4F46E5; --accent-bg:#EEF0FE; --accent-br:#7C6FF0;
     --surface2:#FAFAFD; --good:#16A34A; --good-bg:#E9F9EF; --bad:#DC2626; --bad-bg:#FEF2F2;
     --amber:#B45309; --amber-bg:#FBF1E3;
-    /* Plus Jakarta Sans (UI) + JetBrains Mono (code) per the mockup; system fallback when absent */
-    --ui: "Plus Jakarta Sans","Plus Jakarta Sans Variable",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    --ui: "Inter","Inter Variable",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
     --serif: ui-serif,Georgia,"Times New Roman",serif;
     --mono: "JetBrains Mono","JetBrains Mono Variable",ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
     --display: var(--ui);

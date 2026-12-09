@@ -21,3 +21,4 @@
 - 2026-12-09: Self-drawn diagrams are static whiteboard-style SVG (pastel fills, thin dark outlines); stepped player only for state changes — why: user prefers the Excalidraw look; not: animated SVG by default
 - 2026-12-09: llm-foundations is the reference course: references/reference-course.md (structure) + references/diagrams/ (15 exemplar SVGs) bind every course, any input — why: user wants same structure and graphics always; supersedes Excalidraw-only framing
 - 2026-12-09: A lesson or case-study with no diagram is a lint warning — why: reference course has one in every teaching lesson; not: error, sample course would fail
+- 2026-12-09: Viewer UI font is Inter, shipped as five Latin woff2 weights in static/fonts and inlined at build — why: user request, stays offline; not: Google Fonts link; supersedes Plus Jakarta Sans

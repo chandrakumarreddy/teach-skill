@@ -50,3 +50,10 @@ def test_build_library_writes_outputs(courses_tree: Path):
     bundle = courses_tree / "sample-basics" / "sample-basics.course.json"
     assert bundle.exists()
     assert "library.html" in {p.name for p in courses_tree.iterdir()}
+
+
+def test_render_embeds_the_ui_font_at_each_weight(sample_course_dir: Path):
+    html = render_library([load_course(sample_course_dir)])
+    for weight in (400, 500, 600, 700, 800):
+        assert f"@font-face{{font-family:'Inter';font-style:normal;font-weight:{weight};" in html
+    assert '--ui: "Inter"' in html

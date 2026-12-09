@@ -1,11 +1,11 @@
-# Embedded fonts (optional)
+# Embedded fonts
 
-Drop woff2 files here and they are base64-embedded into `library.html` at build
-time, so the design's typography renders pixel-true **fully offline**.
+Every woff2 here is base64-embedded into `library.html` at build time, so the viewer's
+typography renders the same **fully offline**.
 
-Recognized names (prefix match, any subset/weights — a variable woff2 is ideal):
-- `plus-jakarta-sans*.woff2`  → font-family "Plus Jakarta Sans"
-- `jetbrains-mono*.woff2`     → font-family "JetBrains Mono"
+- `inter-latin-<weight>-normal.woff2` → font-family "Inter", the viewer's UI font, weights
+  400 to 800 (Latin subset, from `@fontsource/inter` 5.2.8). Licence: `inter-OFL.txt`.
+- `jetbrains-mono*.woff2` → font-family "JetBrains Mono" (optional, not shipped).
 
-If no files are present, the viewer falls back to the system font stack. Both
-families are OFL-licensed (Google Fonts), so embedding is permitted.
+A file name with `-<weight>-` in it is embedded at that weight; any other is treated as a
+variable font covering 100 to 900. Text outside the Latin subset falls back to the system font.
