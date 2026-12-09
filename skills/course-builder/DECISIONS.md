@@ -1,0 +1,12 @@
+- 2026-12-09: Lessons carry educative-style widgets (quiz/fill/challenge/output fences, JSON specs) — why: interactivity is the gap vs educative.io; not: per-widget manifest fields
+- 2026-12-09: Code runs live only for JS (blob Worker, 3s limit); other languages reveal authored output — why: stays offline; not: Pyodide or remote runner
+- 2026-12-09: Malformed widget JSON is a lint error; <2 widgets per lesson is a warning — why: broken widgets render as raw code; density is guidance
+- 2026-12-09: Lesson `type` (lesson|challenge|project|case-study); challenge/project exempt from 300-word floor — why: practice lessons are short by nature
+- 2026-12-09: `ingest` turns PDFs/URLs/text into sources/<id>.md + index.json; ids keyed by origin, re-ingest reuses — why: grounded courses, idempotent; not: reading PDFs ad hoc
+- 2026-12-09: Source kind sniffed from bytes before Content-Type; pypdf[crypto] + stdlib html.parser — why: mislabeled servers, AES PDFs; not: bs4, pdfminer, OCR
+- 2026-12-09: <200 extracted words = WARN, unreadable = FAIL, exit 1 only if all fail — why: one bad source never blocks the run
+- 2026-12-09: Manifest sources[].url must be http(s); lessons cite {id, loc}; undeclared citation = lint error — why: no local paths in shared bundles
+- 2026-12-09: validate executes JS challenge solutions and output blocks in Node (vm, 3s); failure = lint error, no Node = warning — why: "code runs" must be a gate
+- 2026-12-09: Widget field rules live in data/widgets.json, read by linter and docs generator — why: one owner; not: rules repeated in lint.py and output-format.md
+- 2026-12-09: Manifest is written first and gated with --outline; lessons gated one at a time with --lesson — why: parallel writers, no shared writes
+- 2026-12-09: Viewer test drives headless Chromium via --dump-dom with the default profile — why: a fresh --user-data-dir hangs headless Brave here

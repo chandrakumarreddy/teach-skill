@@ -1,0 +1,148 @@
+{
+  "quiz": {
+    "interactive": true,
+    "label": "Inline quiz",
+    "intro": "`answer` is a 0-based index, or a list of indexes for select-all.",
+    "required": {
+      "q": {
+        "type": "text"
+      },
+      "options": {
+        "type": "list",
+        "min": 2
+      },
+      "answer": {
+        "type": "any"
+      },
+      "explain": {
+        "type": "text"
+      }
+    },
+    "optional": [],
+    "note": "`answer` must be within range of `options`.",
+    "example": {
+      "q": "What does a send on a full buffered channel do?",
+      "options": [
+        "Panics",
+        "Blocks",
+        "Drops the value"
+      ],
+      "answer": 1,
+      "explain": "It blocks until a receiver frees a slot."
+    }
+  },
+  "fill": {
+    "interactive": true,
+    "label": "Fill in the blank",
+    "intro": "Matched case-insensitively against any entry of `answers`.",
+    "required": {
+      "q": {
+        "type": "text"
+      },
+      "answers": {
+        "type": "list",
+        "min": 1
+      }
+    },
+    "optional": [
+      "explain"
+    ],
+    "note": "",
+    "example": {
+      "q": "`len(make(chan int, 3))` right after creation is ___.",
+      "answers": [
+        "0"
+      ],
+      "explain": "Capacity is 3; length counts queued values."
+    }
+  },
+  "challenge": {
+    "interactive": true,
+    "label": "Challenge",
+    "intro": "Starter code in an editor, hints revealed one at a time, then the solution.",
+    "required": {
+      "prompt": {
+        "type": "text"
+      },
+      "solution": {
+        "type": "text"
+      }
+    },
+    "optional": [
+      "title",
+      "lang",
+      "starter",
+      "hints",
+      "explain",
+      "expectedOutput",
+      "tests"
+    ],
+    "note": "`expectedOutput` is shown for non-JS languages. `tests` are JS only: each `call` is an expression evaluated after the learner's code and compared to `expect` by JSON equality. `validate` runs `solution` against `tests` and fails if any test fails.",
+    "example": {
+      "title": "Sum a list",
+      "prompt": "Implement `sum(xs)` without using a loop.",
+      "lang": "js",
+      "starter": "const sum = xs => 0;",
+      "hints": [
+        "Think `reduce`.",
+        "Start the accumulator at 0."
+      ],
+      "solution": "const sum = xs => xs.reduce((a, b) => a + b, 0);",
+      "explain": "A fold with identity 0.",
+      "tests": [
+        {
+          "call": "sum([1,2])",
+          "expect": 3
+        },
+        {
+          "call": "sum([])",
+          "expect": 0
+        }
+      ]
+    }
+  },
+  "check": {
+    "interactive": true,
+    "label": "Inline check-question",
+    "intro": "",
+    "required": {
+      "q": {
+        "type": "text"
+      },
+      "a": {
+        "type": "text"
+      }
+    },
+    "optional": [],
+    "note": "",
+    "example": {
+      "q": "Why does an unbuffered send block?",
+      "a": "It waits for a receiver to take the value."
+    }
+  },
+  "diagram": {
+    "interactive": false,
+    "label": "Stepped diagram",
+    "intro": "",
+    "required": {
+      "steps": {
+        "type": "list",
+        "min": 1
+      }
+    },
+    "optional": [
+      "viewBox",
+      "shared"
+    ],
+    "note": "",
+    "example": {
+      "viewBox": "0 0 100 40",
+      "steps": [
+        {
+          "caption": "Start",
+          "svg": "<circle cx='20' cy='20' r='8'/>"
+        }
+      ]
+    }
+  }
+}

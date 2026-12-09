@@ -1,0 +1,123 @@
+{
+  "schemaVersion": "1.0",
+  "slug": "sample-basics",
+  "title": "Sample Basics",
+  "topic": "Sample basics for the test suite",
+  "subtitle": "A tiny fixture course used by the test suite.",
+  "difficulty": "beginner",
+  "modules": [
+    {
+      "id": "m1",
+      "title": "Getting Started",
+      "summary": "A single module for testing.",
+      "lessons": [
+        {
+          "id": "m1l1",
+          "title": "The first lesson",
+          "file": "lessons/m1l1.md",
+          "estimatedMinutes": 5,
+          "objectives": [
+            "Confirm the loader reads this lesson"
+          ]
+        }
+      ],
+      "quiz": {
+        "id": "m1q",
+        "questions": [
+          {
+            "id": "m1q1",
+            "prompt": "Does the test fixture load?",
+            "options": [
+              "Yes",
+              "No"
+            ],
+            "answerIndex": 0,
+            "explanation": "If the loader works, the answer is yes."
+          }
+        ]
+      }
+    }
+  ],
+  "projects": [
+    {
+      "id": "p1",
+      "title": "Fixture project 1",
+      "summary": "Minimal project used by the test suite.",
+      "scenario": "A small scenario for testing.",
+      "requirements": [
+        "Do the thing"
+      ],
+      "milestones": [
+        "Start",
+        "Finish"
+      ],
+      "interviewAngle": [
+        "Explain the trade-off you made."
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Fixture project 2",
+      "summary": "Minimal project used by the test suite.",
+      "scenario": "A small scenario for testing.",
+      "requirements": [
+        "Do the thing"
+      ],
+      "milestones": [
+        "Start",
+        "Finish"
+      ],
+      "interviewAngle": [
+        "Explain the trade-off you made."
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "Fixture project 3",
+      "summary": "Minimal project used by the test suite.",
+      "scenario": "A small scenario for testing.",
+      "requirements": [
+        "Do the thing"
+      ],
+      "milestones": [
+        "Start",
+        "Finish"
+      ],
+      "interviewAngle": [
+        "Explain the trade-off you made."
+      ]
+    },
+    {
+      "id": "p4",
+      "title": "Fixture project 4",
+      "summary": "Minimal project used by the test suite.",
+      "scenario": "A small scenario for testing.",
+      "requirements": [
+        "Do the thing"
+      ],
+      "milestones": [
+        "Start",
+        "Finish"
+      ],
+      "interviewAngle": [
+        "Explain the trade-off you made."
+      ]
+    },
+    {
+      "id": "p5",
+      "title": "Fixture project 5",
+      "summary": "Minimal project used by the test suite.",
+      "scenario": "A small scenario for testing.",
+      "requirements": [
+        "Do the thing"
+      ],
+      "milestones": [
+        "Start",
+        "Finish"
+      ],
+      "interviewAngle": [
+        "Explain the trade-off you made."
+      ]
+    }
+  ]
+}

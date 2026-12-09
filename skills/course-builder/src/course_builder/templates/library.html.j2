@@ -1,0 +1,17 @@
+{% extends "base.html.j2" %}
+{#
+  Self-contained course library page.
+  All assets are inlined so the output works offline by double-clicking it:
+    - css       : compiled styles (static/app.css)
+    - data_json : array of course bundles (JSON, </ already escaped)
+    - marked_js : vendored markdown renderer (must load before app.js)
+    - app_js    : the viewer SPA (static/app.js); reads window.__COURSES__
+#}
+{% block title %}Course Library{% endblock %}
+{% block styles %}{{ css | safe }}{% endblock %}
+{% block body %}<div id="app"></div>{% endblock %}
+{% block scripts %}
+<script>window.__COURSES__ = {{ data_json | safe }};</script>
+<script>{{ marked_js | safe }}</script>
+<script>{{ app_js | safe }}</script>
+{% endblock %}

@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "course-builder"
+version = "1.0.0"
+description = "Generate roadmap-style courses and compile them into a self-contained, offline HTML course library."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+keywords = ["courses", "education", "static-site", "jinja2", "roadmap"]
+dependencies = [
+    "jinja2>=3.1",
+    "jsonschema>=4.0",
+    "pypdf[crypto]>=4.0",
+]
+
+[dependency-groups]
+dev = ["pytest>=7.0"]
+
+[project.scripts]
+course-builder = "course_builder.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+course_builder = [
+    "py.typed",
+    "templates/*.j2",
+    "static/*.css",
+    "static/*.js",
+    "static/vendor/*",
+    "data/*",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

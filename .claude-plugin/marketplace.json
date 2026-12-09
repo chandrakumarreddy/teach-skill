@@ -1,0 +1,14 @@
+{
+  "name": "teach",
+  "owner": {
+    "name": "chandrakumarreddy"
+  },
+  "plugins": [
+    {
+      "name": "teach",
+      "source": "./",
+      "description": "Turn a topic, PDF, or link into an interactive, offline course."
+    }
+  ],
+  "description": "Plugins for building interactive courses with Claude Code."
+}

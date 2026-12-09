@@ -1,0 +1,16 @@
+{
+  "name": "teach",
+  "version": "0.1.0",
+  "description": "Turn a topic, PDF, or link into an interactive, offline course with quizzes, challenges, runnable code, and executable quality gates.",
+  "license": "MIT",
+  "keywords": [
+    "course",
+    "teaching",
+    "learning",
+    "curriculum",
+    "education"
+  ],
+  "author": {
+    "name": "chandrakumarreddy"
+  }
+}
