@@ -5,8 +5,21 @@ Agent skills for teaching and learning. They are plain `SKILL.md` folders, so th
 - **`course-builder`** turns a topic, a PDF, or a link into a complete interactive course that runs offline from a single HTML file.
 - **`learn`** explains a codebase, a change, or a subsystem plainly: what it is, how it works, and why it is built that way.
 
+## Screenshots
+
+From the sample course in `skills/course-builder/courses/go-routines-for-beginners`, built with `course-builder build` and captured in a headless browser.
+
+| Course outline | Challenge lesson |
+| --- | --- |
+| ![Course outline with lesson counts, FAQ and modules](docs/screenshots/outline.png) | ![Challenge lesson with starter code, expected output and hints](docs/screenshots/challenge.png) |
+
+| Lesson with runnable code and a fill-in-the-blank | Library |
+| --- | --- |
+| ![Lesson page](docs/screenshots/lesson.png) | ![Course library](docs/screenshots/library.png) |
+
 ## Contents
 
+- [Screenshots](#screenshots)
 - [Install](#install)
 - [Skills](#skills)
 - [course-builder](#course-builder)
