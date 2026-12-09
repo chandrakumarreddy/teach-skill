@@ -1,5 +1,7 @@
 # teach
 
+[![ci](https://github.com/chandrakumarreddy/teach-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/chandrakumarreddy/teach-skill/actions/workflows/ci.yml)
+
 Agent skills for teaching and learning. They are plain `SKILL.md` folders, so they work in any coding agent that loads skills, and they also install as a Claude Code plugin.
 
 - **`course-builder`** turns a topic, a PDF, or a link into a complete interactive course that runs offline from a single HTML file.
@@ -42,6 +44,13 @@ From the sample course in `skills/course-builder/courses/go-routines-for-beginne
 
 ```
 npx skills add chandrakumarreddy/teach-skill
+```
+
+To install one skill only, name it. `learn` needs `how`, `why` and `unslop` beside it.
+
+```
+npx skills add chandrakumarreddy/teach-skill --skill course-builder
+npx skills add chandrakumarreddy/teach-skill --skill learn --skill how --skill why --skill unslop
 ```
 
 **Manually.** Clone the repo and copy the folders under `skills/` into your agent's skills directory.
@@ -224,7 +233,7 @@ uv sync
 uv run pytest -q
 ```
 
-The viewer test drives a headless Chrome or Brave and is skipped when neither is installed.
+The viewer test drives a headless Chrome or Brave and is skipped when neither is installed. CI runs the rest of the suite, then validates and builds the sample course.
 
 `skills/course-builder` is a copy of the author's working skill. `scripts/sync-course-builder.sh` refreshes it and deletes anything the source lacks, so make changes in the source and resync. Design decisions are logged in `skills/course-builder/DECISIONS.md`.
 

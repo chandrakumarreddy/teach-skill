@@ -7,7 +7,13 @@
     {
       "name": "teach",
       "source": "./",
-      "description": "Turn a topic, PDF, or link into an interactive, offline course."
+      "description": "Turn a topic, PDF, or link into an interactive, offline course.",
+      "category": "education",
+      "tags": [
+        "course",
+        "learning",
+        "teaching"
+      ]
     }
   ],
   "description": "Agent skills for building interactive courses and explaining code."

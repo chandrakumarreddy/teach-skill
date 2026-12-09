@@ -1,5 +1,7 @@
 ---
 name: course-builder
+license: MIT
+compatibility: Requires uv (or pip) and Python 3.9+ to run the bundled CLI. Node.js is optional and enables the code-execution checks. Ingesting links needs network access.
 description: >-
   Generate complete, in-depth, interview-ready learning courses on any topic —
   modular chapters, fully written exercise-driven lessons with diagrams, per-module

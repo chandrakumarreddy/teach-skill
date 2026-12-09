@@ -1,0 +1,23 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  course-builder:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: skills/course-builder
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: uv sync
+      - run: uv run pytest -q --ignore=tests/test_viewer.py
+      - run: uv run course-builder validate courses/ --strict
+      - run: uv run course-builder build courses/

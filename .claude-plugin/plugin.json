@@ -8,9 +8,14 @@
     "teaching",
     "learning",
     "curriculum",
-    "education"
+    "education",
+    "agent-skills",
+    "quiz",
+    "codebase-explanation"
   ],
   "author": {
     "name": "chandrakumarreddy"
-  }
+  },
+  "homepage": "https://github.com/chandrakumarreddy/teach-skill",
+  "repository": "https://github.com/chandrakumarreddy/teach-skill"
 }
