@@ -201,7 +201,8 @@ markdown — no manifest field needed. Wrap them so the viewer styles them consi
 
 Static by default. No external assets.
 
-For sequential ideas (a lookup, a handshake, a request lifecycle), prefer the interactive
+A static figure is the default, also for a sequence (a lookup, a handshake, a request
+lifecycle). Only when the lesson is about a state changing step by step, use the interactive
 **stepped diagram** — a fenced ` ```diagram ` block of JSON with a shared layer and a list of
 steps; the viewer renders a play/prev/next player:
 

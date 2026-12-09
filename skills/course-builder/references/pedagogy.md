@@ -36,8 +36,8 @@ Match size to the topic's breadth, not to a target number.
 
 - Modules: 3–6. Each is a coherent theme the learner could describe in one sentence.
 - Lessons per module: 3–6. Each teaches one focused idea.
-- Lesson length: a 6–10 minute read — ~500+ words of prose plus examples, per the substance
-  bar below (`--strict` fails under 300). Short enough to finish in one sitting.
+- Lesson length: aim for the reference course's range, 1,300 to 2,300 words of prose plus
+  examples (`reference-course.md`). `--strict` fails under 300, which is a floor and not a target.
 
 Narrow, deep topics → fewer modules with denser lessons. Broad survey topics → more modules,
 lighter lessons. A focused 3-module course is better than a padded 6-module one.
@@ -68,8 +68,8 @@ Before writing any lesson prose, verify the skeleton:
 A lesson is the product. Thin lessons — a definition and one snippet — are why people
 abandon a course: they read it, think "I knew that," and leave. A strong lesson teaches a
 *mental model* the learner can reason with, not just a fact they can recognise. Write each
-lesson in this shape (keep section labels light or implicit — this is the structure of the
-content, not headings the learner must see):
+lesson in this shape. The visible headings are the eight listed in `reference-course.md`;
+the parts below that have no heading of their own sit inside those sections:
 
 1. **Why it matters (hook)** — the problem this lesson solves or the thing it unlocks,
    grounded in something the learner recognises. One short paragraph, not one line.
@@ -95,7 +95,7 @@ content, not headings the learner must see):
    content*).
 8. **Recap** — two or three sentences pulling the idea back together.
 9. **Check yourself** — one short *applied* question (no answer shown) that makes the learner
-   reason, not recall.
+   reason, not recall. It closes the Recap section and has no heading of its own.
 
 ### Substance bar (a lesson must clear this)
 
@@ -253,21 +253,27 @@ judged that look far better than dense, animated, heavily coloured diagrams.
 - **Static by default.** No animation. Reach for the stepped player only when the lesson is
   about a state changing step by step.
 - **White background, no frame, no gradients, no shadows.**
-- **Outlines:** `stroke='#1e1e1e'`, `stroke-width='1.5'`, round caps and joins.
-- **Boxes:** rounded rectangles (`rx` 8 to 12). Diamonds for a process or decision, ellipses
-  for data or state.
-- **Fills carry meaning, one colour per role, at most four in a diagram:** green `#b2f2bb`
+- **Outlines:** `stroke='#1e1e1e'`, `stroke-width` 1.2 to 1.5, round caps and joins.
+- **Boxes:** rounded rectangles (`rx` 4 to 12; table cells sit at the low end). Diamonds for a
+  process or decision, in the colour of their role. Ellipses for data or state.
+- **Fills carry meaning, one colour per role, about four in a diagram:** green `#b2f2bb`
   (result, final, correct), blue `#a5d8ff` (data, input), yellow `#ffec99` (process, the
   step in focus), red `#ffc9c9` (error, removed), purple `#d0bfff` (model part), grey
   `#e9ecef` (neutral, before). Leave secondary boxes unfilled.
-- **Arrows:** a thin straight line with an open two-stroke head. Left to right or top to
-  bottom. No crossing arrows; reroute or split the diagram.
+- **Arrows:** a thin straight line with an open two-stroke head. The main path runs left to
+  right or top to bottom; only a loop's back-arrow or a side branch runs against it. No
+  crossing arrows; reroute or split the diagram.
 - **Text:** `font-family:inherit`, colour `#1e1e1e`, 16 to 20px for labels, 24 to 28px for
-  one optional title, 13 to 14px grey `#868e96` for side notes. Two to four words per
+  one optional title, 14 to 18px grey `#868e96` for side notes. Two to four words per
   label. Centre labels in their boxes.
-- **Space:** at least 40px between shapes and 16px of padding inside a box. If a label does
-  not fit, widen the box. Never shrink the text.
-- **Size:** at most about 12 shapes. More than that means two diagrams.
+- **Space:** at least 40px between separate shapes and 16px of padding inside a box. Cells of
+  one table or grid may sit closer. If a label does not fit, widen the box. Never shrink the
+  text.
+- **Width:** keep the `viewBox` at most about 900 wide, so text shows at the size you wrote.
+  Some exemplars are wider because they came off a large canvas; copy their pattern, not
+  their width.
+- **Size:** at most about 12 boxes. A table or grid counts as one. More than that means two
+  diagrams.
 - **Real values, not placeholders:** show the actual tokens, numbers and names from the
   lesson's worked example, as the source drawings do.
 

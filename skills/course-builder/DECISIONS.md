@@ -22,3 +22,4 @@
 - 2026-12-09: llm-foundations is the reference course: references/reference-course.md (structure) + references/diagrams/ (15 exemplar SVGs) bind every course, any input — why: user wants same structure and graphics always; supersedes Excalidraw-only framing
 - 2026-12-09: A lesson or case-study with no diagram is a lint warning — why: reference course has one in every teaching lesson; not: error, sample course would fail
 - 2026-12-09: Viewer UI font is Inter, shipped as five Latin woff2 weights in static/fonts and inlined at build — why: user request, stays offline; not: Google Fonts link; supersedes Plus Jakarta Sans
+- 2026-12-10: Diagram style numbers in pedagogy.md follow the exemplars (stroke 1.2-1.5, rx 4-12, viewBox <=900); static also for sequences — why: cold-start proof found rules contradicting exemplars
