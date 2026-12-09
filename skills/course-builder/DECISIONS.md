@@ -10,3 +10,4 @@
 - 2026-12-09: Widget field rules live in data/widgets.json, read by linter and docs generator — why: one owner; not: rules repeated in lint.py and output-format.md
 - 2026-12-09: Manifest is written first and gated with --outline; lessons gated one at a time with --lesson — why: parallel writers, no shared writes
 - 2026-12-09: Viewer test drives headless Chromium via --dump-dom with the default profile — why: a fresh --user-data-dir hangs headless Brave here
+- 2026-12-09: Skill text and viewer copy name no specific agent or vendor — why: published as agent-agnostic skills; not: "Claude Code" branding

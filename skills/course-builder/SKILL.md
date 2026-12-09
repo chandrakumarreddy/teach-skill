@@ -266,7 +266,7 @@ found but the `./courses/` path resolves to the user's project:
 uv run --project "$SKILL_DIR" course-builder build ./courses/
 ```
 
-(`$SKILL_DIR` is this skill's base directory, e.g. `~/.claude/skills/course-builder`. The
+(`$SKILL_DIR` is this skill's base directory, e.g. `~/.claude/skills/course-builder` or wherever your agent keeps skills. The
 `--project` flag only tells `uv` where the CLI lives; the working directory is unchanged, so
 `./courses/` is the user's project folder. Everything — `library.html`, the per-course
 bundles — is written there.)

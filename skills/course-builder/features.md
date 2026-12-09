@@ -43,7 +43,7 @@ schema gains optional top-level and per-lesson `sources`.
 
 ### Lesson AI tutor — offline bridge  ✅ (hosted version pending)
 The "Ask about this lesson" panel is now interactive: the learner types a question and
-the button copies it **bundled with the lesson's content** to paste into Claude. This is
+the button copies it **bundled with the lesson's content** to paste into an AI assistant. This is
 the honest offline path; the streaming in-app tutor is a hosted feature (below).
 *Where:* `app.js` `askTutor()`.
 
@@ -81,7 +81,7 @@ the self-contained promise. Revisit as a **hosted** feature once the web app exi
 
 ## Pending — needs the hosted backend (plan.md Phase 2)
 
-- **Streaming AI tutor**: real inline answers via the Anthropic API, lesson (and later
+- **Streaming AI tutor**: real inline answers via an LLM API, lesson (and later
   cross-lesson RAG) context, with per-user rate limits. The flagship paid feature.
 - **Verifiable certificates**: a public URL others can check, backed by a server record.
 - **Code execution service**: optional remote runner to bring back playgrounds for
@@ -105,7 +105,7 @@ the self-contained promise. Revisit as a **hosted** feature once the web app exi
    with review: a highlight can become a flashcard in one tap. Offline. Effort: M.
 2. **Mock interview mode** — pull the projects' interview angles + quiz questions, ask
    them one at a time, learner answers (typed). Offline: copies question + rubric to
-   check in Claude; hosted: auto-grades with feedback. On-brand payoff of the projects
+   check in an AI assistant; hosted: auto-grades with feedback. On-brand payoff of the projects
    track. Effort: M offline / L hosted.
 3. **Personal learning dashboard** *(implemented, offline)* — streaks, quiz scores over time, cards mastered,
    projects shipped, estimated completion date — all from signals already in

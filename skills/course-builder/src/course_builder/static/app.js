@@ -190,9 +190,9 @@ function doGenerate(){
     'Include interactive stepped diagrams where they aid understanding, and at least 5 '+
     'end-to-end, interview-ready projects, each with a definition-of-done checklist.';
   document.getElementById("genOut").innerHTML =
-    '<div class="gen-out"><div class="gen-out-h">'+IC.spark+' Generate this in Claude Code</div>'+
-    '<p class="gen-out-p">This viewer runs offline, so generation happens in Claude Code using the '+
-    'course-builder skill. Copy the prompt below and paste it into Claude Code:</p>'+
+    '<div class="gen-out"><div class="gen-out-h">'+IC.spark+' Generate this with your AI coding agent</div>'+
+    '<p class="gen-out-p">This viewer runs offline, so generation happens in your AI coding agent using the '+
+    'course-builder skill. Copy the prompt below and paste it into your agent:</p>'+
     '<div class="gen-pre" id="genPrompt">'+esc(prompt)+'</div>'+
     '<button class="btn btn-dark" onclick="copyText(document.getElementById(\'genPrompt\').textContent,this)">'+IC.copy+' Copy prompt</button>'+
     '<p class="gen-out-next">When it finishes, run <code>uv run course-builder build courses/</code> and reload this page — the new course will appear in My Learning.</p>'+
@@ -257,7 +257,7 @@ function appSidebar(active){
       row(IC.compass, "Community", null, false, true)+
     '</nav>'+
     (collapsed ? "" : '<div class="app-foot">'+progressCardHTML()+
-      '<div class="foot-card"><b>'+IC.spark+' Built with Claude Code</b>'+
+      '<div class="foot-card"><b>'+IC.spark+' Built with course-builder</b>'+
       '<p>Generate courses with the course-builder skill, then preview and learn them right here.</p></div></div>')+
     '</aside>';
 }
@@ -322,7 +322,7 @@ function libraryHTML(){
   const courses=allCourses();
   const cards=courses.map(cardHTML).join("");
   const empty='<div class="empty">'+IC.book+'<h3>No courses yet</h3>'+
-    '<p>Generate one with Claude Code using the course-builder skill, or upload a course file you already have.</p>'+
+    '<p>Generate one with your AI coding agent using the course-builder skill, or upload a course file you already have.</p>'+
     '<div class="empty-actions"><button class="btn btn-dark" onclick="openGenerate()">'+IC.spark+' Generate course</button>'+
     '<button class="btn" onclick="pickFile()">'+IC.upload+' Upload course</button></div></div>';
   return shellOpen("library")+'<main><div class="page" id="dropzone">'+
@@ -505,7 +505,7 @@ function lessonHTML(c){
     (objs?'<ul class="obj">'+objs+'</ul>':"")+'<hr class="rule">'+
     '<article class="read">'+marked.parse(body)+'</article>'+basedOnHTML(c,l)+
     '<div class="tutor"><p class="tutor-h">'+IC.spark+' Ask about this lesson</p>'+
-    '<p class="tutor-p">Type a question and we\'ll bundle it with this lesson\'s content so you can paste it into Claude for a contextual answer. (The hosted version answers inline.)</p>'+
+    '<p class="tutor-p">Type a question and we\'ll bundle it with this lesson\'s content so you can paste it into your AI assistant for a contextual answer. (The hosted version answers inline.)</p>'+
     '<div class="tutor-row"><input id="tutorQ" type="text" placeholder="e.g. Can you explain that example differently?" '+
     'onkeydown="if(event.key===\'Enter\')askTutor(\''+m.id+'\',\''+l.id+'\')">'+
     '<button id="tutorAsk" class="btn btn-dark" onclick="askTutor(\''+m.id+'\',\''+l.id+'\')">'+IC.copy+' Copy with lesson</button></div></div>'+
@@ -1165,7 +1165,7 @@ function certificateHTML(c){
     '<text x="410" y="344" text-anchor="middle" font-size="28" font-weight="bold" fill="#18181B">'+esc(c.title)+'</text>'+
     '<text x="410" y="392" text-anchor="middle" font-size="15" fill="#71717A">'+st.lessons+' lessons · '+st.projects+' projects · '+c.modules.length+' modules</text>'+
     '<text x="410" y="470" text-anchor="middle" font-size="15" fill="#52525B">'+esc(date)+'</text>'+
-    '<text x="410" y="516" text-anchor="middle" font-size="13" letter-spacing="2" fill="#A1A1AA">BUILT WITH CLAUDE CODE</text>'+
+    '<text x="410" y="516" text-anchor="middle" font-size="13" letter-spacing="2" fill="#A1A1AA">BUILT WITH COURSE-BUILDER</text>'+
     '</svg>';
   let note;
   if(st.complete) note='<p class="course-meta">Congratulations — you\'ve finished every lesson and project.</p>';

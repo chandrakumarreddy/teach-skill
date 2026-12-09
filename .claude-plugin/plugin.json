@@ -1,7 +1,7 @@
 {
   "name": "teach",
   "version": "0.1.0",
-  "description": "Turn a topic, PDF, or link into an interactive, offline course with quizzes, challenges, runnable code, and executable quality gates.",
+  "description": "Agent skills that turn a topic, PDF, or link into an interactive, offline course, and explain any codebase plainly.",
   "license": "MIT",
   "keywords": [
     "course",

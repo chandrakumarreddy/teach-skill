@@ -1,9 +1,9 @@
 # teach
 
-A Claude Code plugin for teaching and learning.
+Agent skills for teaching and learning. They are plain `SKILL.md` folders, so they work in any coding agent that loads skills, and they also install as a Claude Code plugin.
 
-- **`/teach:course-builder`** turns a topic, a PDF, or a link into a complete interactive course that runs offline from a single HTML file.
-- **`/teach:learn`** explains a codebase, a change, or a subsystem plainly: what it is, how it works, and why it is built that way.
+- **`course-builder`** turns a topic, a PDF, or a link into a complete interactive course that runs offline from a single HTML file.
+- **`learn`** explains a codebase, a change, or a subsystem plainly: what it is, how it works, and why it is built that way.
 
 ## Contents
 
@@ -25,14 +25,29 @@ A Claude Code plugin for teaching and learning.
 
 ## Install
 
-In Claude Code:
+**Any agent that supports skills.** This uses the open [`skills`](https://github.com/vercel-labs/skills) installer, which asks which agent to install for.
+
+```
+npx skills add chandrakumarreddy/teach-skill
+```
+
+**Manually.** Clone the repo and copy the folders under `skills/` into your agent's skills directory.
+
+```
+git clone https://github.com/chandrakumarreddy/teach-skill
+cp -R teach-skill/skills/* <your-agent-skills-dir>/
+```
+
+**Claude Code plugin.**
 
 ```
 /plugin marketplace add chandrakumarreddy/teach-skill
 /plugin install teach@teach
 ```
 
-Then install the course CLI's dependencies once. `$SKILL_DIR` is the installed `skills/course-builder` folder; the skill prints it when it runs.
+Installed as a Claude Code plugin, the skills are namespaced: `/teach:course-builder`, `/teach:learn`. The one plugin, `teach`, installs all five skills, `course-builder` included; `teach@teach` means plugin `teach` from marketplace `teach`. Elsewhere, call the skills by their plain names. The examples below use the plain names.
+
+Then install the course CLI's dependencies once. `$SKILL_DIR` is the installed `course-builder` skill folder.
 
 ```
 uv sync --project "$SKILL_DIR"
@@ -42,22 +57,22 @@ uv sync --project "$SKILL_DIR"
 
 | Skill | What it does |
 | --- | --- |
-| `/teach:course-builder` | Builds a course with modules, lessons, quizzes, challenges, runnable code and projects, then compiles it into one offline `library.html`. |
-| `/teach:learn` | Explains a body of work in one plain account. Runs `how` and `why` and blends the results. |
-| `/teach:how` | Answers "how does X work" with an architectural walkthrough. |
-| `/teach:why` | Answers "why is X this way" from commits and PR discussion, with citations. |
-| `/teach:unslop` | Plain-prose rules that `learn` writes through. |
+| `course-builder` | Builds a course with modules, lessons, quizzes, challenges, runnable code and projects, then compiles it into one offline `library.html`. |
+| `learn` | Explains a body of work in one plain account. Runs `how` and `why` and blends the results. |
+| `how` | Answers "how does X work" with an architectural walkthrough. |
+| `why` | Answers "why is X this way" from commits and PR discussion, with citations. |
+| `unslop` | Plain-prose rules that `learn` writes through. |
 
 ## course-builder
 
 ### Quick start
 
 ```
-/teach:course-builder a course on SQL window functions for backend engineers
-/teach:course-builder build a course from ./handbook.pdf and https://example.com/guide
+course-builder: a course on SQL window functions for backend engineers
+course-builder: build a course from ./handbook.pdf and https://example.com/guide
 ```
 
-Claude scopes the course, designs the outline, writes each lesson, checks everything, and builds the viewer. Open `courses/library.html` in a browser. It needs no server and no network.
+The agent scopes the course, designs the outline, writes each lesson, checks everything, and builds the viewer. Open `courses/library.html` in a browser. It needs no server and no network.
 
 ### What a course contains
 
@@ -161,8 +176,8 @@ courses/
 ## learn
 
 ```
-/teach:learn how the validator decides a lesson is too thin
-/teach:learn this PR
+learn: how the validator decides a lesson is too thin
+learn: this PR
 ```
 
 `learn` works out what you need to walk away understanding, runs `how` for the mechanism and `why` for the history, and gives the smallest complete answer first. It goes deeper when you ask. It changes no code.
@@ -171,7 +186,7 @@ courses/
 
 ## Requirements
 
-- [Claude Code](https://claude.com/claude-code) with plugin support.
+- A coding agent that loads `SKILL.md` skills and can run shell commands.
 - [uv](https://docs.astral.sh/uv/) and Python 3.9 or newer, for the course CLI.
 - Node.js, so `validate` can run JavaScript solutions and output blocks. Without it those checks are skipped with a warning.
 - A git repository with history, for `why` to have a record to read.
@@ -204,4 +219,4 @@ The viewer test drives a headless Chrome or Brave and is skipped when neither is
 
 MIT. See `LICENSE`.
 
-`learn`, `how`, `why`, `unslop` and `docs/harness/claude-code.md` are adapted from [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan, under the MIT License. `learn` is pstack's `teach` skill, renamed. See `NOTICE`.
+`learn`, `how`, `why` and `unslop` are adapted from [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan, under the MIT License. `learn` is pstack's `teach` skill, renamed, with its Cursor and Claude Code specific instructions removed. See `NOTICE`.

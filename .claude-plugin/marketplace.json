@@ -10,5 +10,5 @@
       "description": "Turn a topic, PDF, or link into an interactive, offline course."
     }
   ],
-  "description": "Plugins for building interactive courses with Claude Code."
+  "description": "Agent skills for building interactive courses and explaining code."
 }

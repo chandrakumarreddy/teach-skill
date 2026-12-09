@@ -51,7 +51,7 @@ button accepts, and a portable single-file copy you can share.
 ```
 course-builder/
 ├── pyproject.toml                 # packaging + deps + console script
-├── SKILL.md                       # instructions for generating courses (Claude Code skill)
+├── SKILL.md                       # instructions for generating courses (agent skill)
 ├── references/                    # pedagogy + output-format guidance
 ├── scripts/build_library.py       # thin compatibility shim → CLI
 ├── src/course_builder/
