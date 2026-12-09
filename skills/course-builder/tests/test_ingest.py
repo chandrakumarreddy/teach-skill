@@ -162,3 +162,60 @@ def test_cli_fails_only_when_every_source_fails(tmp_path: Path):
 
     assert main(["ingest", missing, "--course", str(course)]) == 1
     assert main(["ingest", missing, str(good), "--course", str(course)]) == 0
+
+
+def _scene() -> str:
+    def box(x: int, y: int, label: str) -> list[dict]:
+        return [
+            {"type": "rectangle", "x": x, "y": y, "width": 120, "height": 60, "backgroundColor": "#b2f2bb", "roundness": {"type": 3}},
+            {"type": "text", "x": x + 10, "y": y + 20, "width": 100, "height": 25, "text": label, "fontSize": 20},
+        ]
+
+    elements = box(0, 0, "Base model") + box(200, 0, "Final <model>")
+    elements.append({"type": "arrow", "x": 120, "y": 30, "points": [[0, 0], [80, 0]], "endArrowhead": "arrow"})
+    elements.append({"type": "text", "x": 0, "y": 3000, "width": 300, "height": 25, "text": "A loose note far away", "fontSize": 20})
+    elements.append({"type": "rectangle", "x": 5000, "y": 0, "width": 50, "height": 50, "isDeleted": True})
+    return json.dumps({"type": "excalidraw", "version": 2, "elements": elements, "files": {}})
+
+
+def test_excalidraw_scene_yields_text_and_one_svg_per_drawing(tmp_path: Path):
+    scene = tmp_path / "lecture.excalidraw"
+    scene.write_text(_scene(), encoding="utf-8")
+    course = tmp_path / "course"
+
+    [result] = ingest([str(scene)], course)
+
+    assert result.source.kind == "text"
+    text = (course / "sources" / "s1.md").read_text(encoding="utf-8")
+    assert "<!-- figure f001 -->" in text and "Base model" in text and "A loose note far away" in text
+    figures = json.loads((course / "sources" / "s1-figures" / "index.json").read_text(encoding="utf-8"))
+    assert [f["id"] for f in figures] == ["f001"]
+    svg = (course / "sources" / "s1-figures" / "f001.svg").read_text(encoding="utf-8")
+    assert svg.count("<rect") == 2 and "Final &lt;model&gt;" in svg and "loose note" not in svg
+
+
+def test_figure_directive_is_replaced_by_the_extracted_drawing(tmp_path: Path, sample_course_dir: Path):
+    import shutil
+
+    from course_builder.errors import CourseNotFoundError
+    from course_builder.loader import load_course
+
+    course = tmp_path / "course"
+    shutil.copytree(sample_course_dir, course)
+    scene = tmp_path / "lecture.excalidraw"
+    scene.write_text(_scene(), encoding="utf-8")
+    sid = ingest([str(scene)], course)[0].source.id
+    manifest = json.loads((course / "course.json").read_text(encoding="utf-8"))
+    first = manifest["modules"][0]["lessons"][0]
+    lesson = course / first["file"]
+    original = lesson.read_text(encoding="utf-8")
+
+    lesson.write_text(original + f"\n\n::figure {sid}/f001 | Two stages & one arrow\n", encoding="utf-8")
+    body = load_course(course).bodies[first["id"]]
+    assert '<figure class="diagram"><svg width=' in body
+    assert "<figcaption>Two stages &amp; one arrow</figcaption></figure>" in body
+    assert "::figure" not in body
+
+    lesson.write_text(original + f"\n\n::figure {sid}/f999\n", encoding="utf-8")
+    with pytest.raises(CourseNotFoundError, match="f999"):
+        load_course(course)

@@ -179,7 +179,7 @@ def test_every_lesson_widget_renders_and_responds(probe_result: dict):
 def test_course_outline_shows_counts_and_sources(probe_result: dict):
     outline = probe_result["outline"]
     assert "The Handbook" in outline
-    assert "Challenges" in outline and "Quizzes" in outline
+    assert "challenges" in outline.lower() and "quizzes" in outline.lower()
 
 
 def test_course_content_carries_its_language_and_direction(probe_result: dict):

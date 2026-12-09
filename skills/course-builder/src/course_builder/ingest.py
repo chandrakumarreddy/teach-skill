@@ -14,6 +14,7 @@ from pypdf import PdfReader
 from pypdf.errors import DependencyError, PyPdfError
 
 from .errors import CourseBuilderError
+from .excalidraw import Figure, is_scene, read_scene, sheet
 
 MIN_WORDS = 200
 USER_AGENT = "course-builder"
@@ -50,6 +51,7 @@ class Extract:
     title: str
     text: str
     pages: int | None = None
+    figures: tuple[Figure, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -179,6 +181,9 @@ def extract(data: bytes, content_type: str = "") -> tuple[str, Extract]:
     if b"\x00" in data[:4096]:
         raise IngestError("not a PDF, HTML, or text file; export it to PDF or paste its text "
                           "into a .md file, then ingest that.")
+    if is_scene(data):
+        text, figures = read_scene(data)
+        return "text", Extract("", text, figures=tuple(figures))
     text = _decode(data, content_type)
     if kind == "web":
         return kind, html_to_markdown(text)
@@ -213,6 +218,7 @@ def ingest(inputs: Sequence[str], course_dir: Path) -> list[Result]:
         words = count_words(doc.text)
         source = Source(sid, kind, doc.title or _name(origin), origin, f"sources/{sid}.md", doc.pages, words)
         _write(folder / f"{sid}.md", doc.text + "\n")
+        _write_figures(folder / f"{sid}-figures", doc.figures)
         index[origin] = source
         if words < MIN_WORDS:
             results.append(Result(origin, "WARN", source, f"only {words} words extracted; {_THIN[kind]}"))
@@ -272,6 +278,19 @@ def _failure(exc: Exception) -> str:
         return "file not found; check the path."
     return (f"could not extract text ({type(exc).__name__}: {exc}); re-save it as PDF or paste its "
             "text into a .md file, then ingest that.")
+
+
+def _write_figures(folder: Path, figures: Sequence[Figure]) -> None:
+    if not figures:
+        return
+    folder.mkdir(parents=True, exist_ok=True)
+    for old in folder.glob("f*.svg"):
+        old.unlink()
+    for fig in figures:
+        _write(folder / f"{fig.id}.svg", fig.svg)
+    records = [{"id": f.id, "width": f.width, "height": f.height, "bytes": len(f.svg), "text": f.text} for f in figures]
+    _write(folder / "index.json", json.dumps(records, indent=2, ensure_ascii=False) + "\n")
+    _write(folder / "sheet.html", sheet(figures))
 
 
 def _write(path: Path, text: str) -> None:

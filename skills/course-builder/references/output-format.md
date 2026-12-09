@@ -111,6 +111,10 @@ metadata belongs in the frontmatter and the manifest, not repeated in prose.
 - `kind` — `pdf` | `web` | `text`, detected from the content, not the extension.
 - `origin` — the URL or absolute path as given. Re-ingesting the same origin keeps its `id`.
 - `pages` — page count for PDFs, `null` otherwise. PDF text marks each page with `<!-- page N -->`.
+- An Excalidraw scene (`.excalidraw`) is ingested as `text`. Its drawings are also written to
+  `sources/<id>-figures/`: `f001.svg`, `f002.svg`, … (embedded images included), `index.json`
+  (`id`, `width`, `height`, `bytes`, `text`) and `sheet.html`, a contact sheet to look through.
+  The source text marks each drawing's place with `<!-- figure f007 -->`.
 - `words` — extracted words. Under ~200 means the text did not come through (scanned PDF,
   JavaScript-rendered or paywalled page).
 
@@ -172,7 +176,20 @@ whole course. The viewer shows a **Capstone** badge and lists it last.
 
 ## Diagrams (inside lesson markdown)
 
-Animated diagrams are authored as inline, self-contained SVG directly in a lesson's
+**A drawing from the source.** One line, alone, with blank lines around it:
+
+```
+::figure s1/f007 | Caption stating the takeaway
+::figure s1/f010 s1/f011 | Two drawings stacked under one caption
+```
+
+`s1/f007` is source `s1`, figure `f007`. The build replaces the line with the SVG in a
+`<figure class="diagram">`. Drawings wider than the page scroll sideways. An unknown id fails
+`validate` and `build`. The caption after `|` is optional but expected.
+
+**A diagram you draw.** Follow `pedagogy.md` → *Diagram style*.
+
+Diagrams are authored as inline, self-contained SVG directly in a lesson's
 markdown — no manifest field needed. Wrap them so the viewer styles them consistently:
 
 ```html
@@ -182,7 +199,7 @@ markdown — no manifest field needed. Wrap them so the viewer styles them consi
 </figure>
 ```
 
-Animate with SMIL (`<animate>`) or a `<style>` block inside the SVG. No external assets.
+Static by default. No external assets.
 
 For sequential ideas (a lookup, a handshake, a request lifecycle), prefer the interactive
 **stepped diagram** — a fenced ` ```diagram ` block of JSON with a shared layer and a list of

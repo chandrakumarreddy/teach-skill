@@ -36,6 +36,13 @@ The output is two things at once, mirroring how products like roadmap.sh work:
    (courses → modules → lessons → quiz questions → projects), so a prototype course can
    become a product without rewriting the content model.
 
+## The standard to match
+
+Read `references/reference-course.md` and open `references/diagrams/gallery.html` before
+anything else. They describe the reference course: its module and lesson structure and its
+graphics. Every course you build, on any topic and from any kind of input, has that
+structure and graphics of that standard.
+
 ## How to run it
 
 Work through these steps in order. The course is built as a pipeline with a gate after
@@ -45,7 +52,7 @@ passes, not when the text is written.
 ### 0. Building from source material
 
 Do this first when the user gives PDFs, links, or docs (a local PDF, a PDF or web page URL,
-or a local `.md`/`.txt`/`.html` file). Skip it for a bare topic.
+a local `.md`/`.txt`/`.html` file, or an Excalidraw `.excalidraw` scene). Skip it for a bare topic.
 
 1. Ingest every source into the course folder:
 
@@ -60,6 +67,11 @@ or a local `.md`/`.txt`/`.html` file). Skip it for a bare topic.
 2. Read `sources/index.json`, then read every source file in full. Read large files in
    ranges, chunk by chunk, to the end. Never skip a chunk. PDF text marks each page with
    `<!-- page N -->`.
+   An Excalidraw scene also yields its drawings: one SVG per drawing in
+   `sources/<id>-figures/`, listed in `index.json` there (id, size, the text inside it), with
+   `sheet.html` showing them all. The source text marks where each sits with
+   `<!-- figure f007 -->`. Open the sheet and look at every drawing before outlining; note
+   which lesson each one belongs to.
 3. Derive the outline from the sources' own structure: their chapters, sections, and order.
    Then fill gaps from general knowledge, and leave `sources` off those lessons so they
    read as uncited.
@@ -69,6 +81,8 @@ Rules when building from sources:
 - Trace every factual claim, number, and definition to a source. Record it in the lesson's
   `sources` with a `loc` (`"pp. 12-15"`, `"section 3"`).
 - Never write content the sources contradict.
+- Never redraw a drawing the source already has. Place the original with a `::figure` line
+  (see *Diagrams* in step 6). Draw your own only where the source has none.
 - Paraphrase and teach. Never copy a passage beyond a short quote.
 - Do not stop to ask scope questions or wait for outline approval. State your assumptions
   in one line and proceed.
@@ -95,7 +109,8 @@ already know SQL — say the word if you want a different level"). Ask **one**
 clarifying question only when the scope is genuinely ambiguous and no sources were given — "AI" or "design"
 could be a 20-minute primer or a semester, so pin down the angle before generating.
 
-Size the course to the topic. As rough guidance: 3–6 modules, 3–6 lessons per module,
+Size the course to the topic, starting from the reference course's shape (6 modules of four
+or five lessons, each ending in a challenge). As rough guidance: 3–6 modules, 3–6 lessons per module,
 each lesson a 6–10 minute read. Narrow topics get fewer, denser modules; broad ones
 get more. Don't pad to hit a number — a tight 3-module course beats a bloated 6.
 
@@ -212,7 +227,9 @@ the lessons yourself, one at a time, gating each before the next. Every writer g
   it neither re-teaches nor runs ahead;
 - when built from sources, the `sources/<id>.md` files and the `loc` ranges assigned to that
   lesson, which it reads in full;
-- the paths of `references/pedagogy.md`, `references/output-format.md`, and
+- the figure ids assigned to that lesson (`s1/f007`), when the source had drawings;
+- the paths of `references/reference-course.md`, `references/diagrams/README.md`,
+  `references/pedagogy.md`, `references/output-format.md`, and
   `src/course_builder/data/lesson-template.md`;
 - the done condition: the `--lesson` gate exits 0.
 
@@ -235,10 +252,23 @@ of prose without a code block, visual, or widget. Widget syntax is in
 - ```challenge gives starter code, hints, a solution, and an explanation. With
   `"lang": "js"` and `tests` the learner's code is graded in the browser.
 
-**Diagrams.** Where a concept is spatial, sequential, or about how parts connect, embed a
-diagram: an inline animated `<svg>` in a `<figure class="diagram">` with a `<figcaption>`,
-or a ```diagram block the viewer turns into a stepped player. Use single-quoted SVG
-attributes inside the JSON. Don't decorate prose that is already clear.
+**Diagrams.** Every lesson has at least one, in its first screen; a lesson that opens a new
+stage has two or three. All of them meet the standard of `references/diagrams/`.
+
+- Pick the exemplar in `references/diagrams/README.md` whose pattern fits the idea, read its
+  SVG, and draw yours the same way with the lesson's real values: a static inline `<svg>` in
+  a `<figure class="diagram">` with a `<figcaption>`. White background, thin dark outlines,
+  soft pastel fills, rounded boxes, plain arrows, short labels, lots of space. The full rules
+  are in `references/pedagogy.md` → *Diagram style*.
+- If an ingested source came with drawings (`sources/<id>-figures/`), place the original
+  instead of redrawing it. Put this on its own line; the build swaps in the SVG:
+
+  ```
+  ::figure s1/f007 | One-line takeaway the reader should leave with
+  ```
+
+- Use a ```diagram stepped player only when the point is how a state changes step by step,
+  and never in place of a source drawing. Use single-quoted SVG attributes inside the JSON.
 
 ### 7. Pass the course gate, then review what it cannot check
 
@@ -318,6 +348,8 @@ Re-run `build` whenever you add or regenerate a course; the author can also uplo
 - **Schema validation error on build** → the message names the offending field and course;
   fix the `course.json` to match `src/course_builder/data/course.schema.json` (common causes:
   fewer than 5 projects, an `id` not matching its pattern, a missing required field).
+- **`validate` or `build` says a `::figure` names no extracted figure** → the id is wrong or the
+  source was not ingested. Use an id from `sources/<id>-figures/index.json`, written `s1/f007`.
 - **A lesson's diagram or quiz doesn't render** → check the lesson `file` path matches the
   manifest and that any ` ```diagram ` block is valid JSON (single-quote SVG attributes inside).
 - **`ingest` prints WARN "only N words extracted" for a PDF** → it is scanned. Run OCR

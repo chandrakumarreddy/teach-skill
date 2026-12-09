@@ -216,52 +216,12 @@ var IC_BELL='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColo
 var IC_PANEL='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>';
 function sidebarCollapsed(){ try{ return localStorage.getItem("cb-sidebar")==="1"; }catch{ return false; } }
 function toggleSidebar(){ try{ localStorage.setItem("cb-sidebar", sidebarCollapsed()?"0":"1"); }catch{} render(); }
-function topbar(){
-  return '<header class="topbar">'+
-    '<div class="tb-brand"><span class="brand-mark">'+IC.grad+'</span><span class="tb-word">Course Library</span></div>'+
-    '<label class="tb-search">'+IC_SEARCH+
-    '<input type="text" placeholder="Search topics, courses, or skills…" oninput="filterCatalog(this.value)">'+
-    '<span class="tb-kbd">⌘ K</span></label>'+
-    '<div class="tb-spacer"></div>'+
-    '<button class="tb-icon" type="button" aria-label="Notifications">'+IC_BELL+'<span class="tb-badge">3</span></button>'+
-    '<div class="tb-avatar">CL</div>'+
-  '</header>';
-}
 function shellOpen(active){
-  return '<div class="app'+(sidebarCollapsed()?" side-collapsed":"")+'">'+topbar()+'<div class="appbody">'+appSidebar(active);
-}
-function appSidebar(active){
-  const collapsed = sidebarCollapsed();
-  const sub = (label, on, isActive, disabled) =>
-    '<button class="navi-sub'+(isActive?" active":"")+(disabled?" disabled":"")+'"'+
-    (on&&!disabled?' onclick="'+on+'"':' disabled')+'>'+esc(label)+(disabled?'<span class="soon">soon</span>':"")+'</button>';
-  const row = (icon, label, on, isActive, disabled) =>
-    '<button class="navi'+(isActive?" active":"")+(disabled?" disabled":"")+'"'+
-    (on&&!disabled?' onclick="'+on+'"':' disabled')+' title="'+esc(label)+'">'+icon+' <span class="navi-label">'+esc(label)+'</span>'+(disabled?'<span class="soon">soon</span>':"")+'</button>';
-  return '<aside class="app-aside'+(collapsed?" collapsed":"")+'">'+
-    '<button class="side-collapse" type="button" onclick="toggleSidebar()" title="'+(collapsed?"Expand":"Collapse")+'">'+IC_PANEL+'<span class="navi-label">Collapse</span></button>'+
-    '<nav class="app-nav">'+
-      '<div class="nav-group">'+
-        '<div class="nav-group-head">'+IC.bolt+' <span class="navi-label">Create with AI</span>'+IC.chevR+'</div>'+
-        '<div class="nav-sub">'+
-          sub("Plan", null, false, true)+
-          sub("Course", "openGenerate()", active==="generate", false)+
-          sub("Guide", null, false, true)+
-          sub("Roadmap", null, false, true)+
-          sub("Quiz", null, false, true)+
-        '</div>'+
-      '</div>'+
-      row(IC.book, "My Learning", "openLibrary()", active==="library", false)+
-      row(IC.chart, "Dashboard", "openDashboard()", active==="dashboard", false)+
-      row(IC.chat, "Ask AI Tutor", null, false, true)+
-      row(IC.map, "Roadmap Chat", null, false, true)+
-      row(IC.star, "Staff Picks", null, false, true)+
-      row(IC.compass, "Community", null, false, true)+
-    '</nav>'+
-    (collapsed ? "" : '<div class="app-foot">'+progressCardHTML()+
-      '<div class="foot-card"><b>'+IC.spark+' Built with course-builder</b>'+
-      '<p>Generate courses with the course-builder skill, then preview and learn them right here.</p></div></div>')+
-    '</aside>';
+  const link=(label,on,key)=>'<button class="sn-link'+(active===key?" active":"")+'" onclick="'+on+'">'+label+'</button>';
+  return '<div class="app"><header class="snav">'+
+    '<button class="sn-brand" onclick="openLibrary()" aria-label="My Learning"><span class="brand-mark">'+IC.grad+'</span></button>'+
+    link("My Learning","openLibrary()","library")+link("Create","openGenerate()","generate")+link("Dashboard","openDashboard()","dashboard")+
+    '</header><div class="appbody">';
 }
 // Real "Your progress" card — derived from actual completion + logged activity
 // streak (currentStreak). No fabricated data; the streak chip only shows when real.
@@ -293,28 +253,26 @@ function langTile(c){
 function cardHTML(c){
   const tot=totalLessons(c); const p=pct(c);
   const x = c._uploaded ? '<button class="card-x" title="Remove from library" onclick="event.stopPropagation();removeCourse(\''+c.slug+'\')">&times;</button>' : "";
-  const tag = c._uploaded ? '<span class="tag">Uploaded</span>' : "";
-  const tl = langTile(c);
-  const status = p>=100 ? 'Interview-ready' : p>0 ? p+'% to interview-ready' : 'Not started';
+  const st = p>=100 ? "done" : p>0 ? "progress" : "new";
   const hay=((c.title||"")+" "+(c.subtitle||"")+" "+(c.topic||"")+" "+(c.difficulty||"")).toLowerCase().replace(/[<>"]/g,"");
-  return '<div class="entry'+(p>=100?' entry-done':'')+'" data-search="'+hay+'" onclick="openCourse(\''+c.slug+'\')">'+x+
-    '<div class="entry-body">'+
-      '<div class="entry-top"><span class="langtile" style="background:'+tl.bg+';color:'+tl.fg+'">'+esc(tl.label)+'</span>'+
-        (c.difficulty?'<span class="pill">'+esc(c.difficulty)+'</span>':"")+tag+'</div>'+
-      '<h3 class="entry-title">'+esc(c.title)+'</h3>'+
-      '<p class="entry-sub">'+esc(c.subtitle||"")+'</p>'+
-      '<div class="entry-meta">'+c.modules.length+' modules · '+tot+' lessons</div>'+
-      '<div class="entry-prog"><div class="ccard-bar"><span style="width:'+p+'%"></span></div>'+
-        '<span class="ccard-pct">'+status+'</span></div>'+
-    '</div>'+
-    '<span class="entry-go">'+IC.arrow+'</span></div>';
+  return '<div class="kc" data-status="'+st+'" data-search="'+hay+'" onclick="openCourse(\''+c.slug+'\')">'+x+
+    '<span class="kc-type">'+IC.book+' Course</span>'+
+    '<h3 class="kc-title">'+esc(c.title)+'</h3>'+
+    '<p class="kc-sub">'+esc(c.subtitle||"")+'</p>'+
+    '<div class="kc-foot"><span>'+(c.difficulty?esc(c.difficulty)+' · ':"")+tot+' lessons</span><span>'+(p>=100?"Completed":p>0?p+"%":"")+'</span></div>'+
+    '<div class="kc-bar"><span style="width:'+p+'%"></span></div></div>';
 }
-// Live client-side filter for the library catalog (the mockup's search bar).
-function filterCatalog(q){
-  q=(q||"").trim().toLowerCase();
+var catQ="", catTab="all";
+function filterCatalog(q){ catQ=(q||"").trim().toLowerCase(); applyCatalog(); }
+function setCatTab(t){
+  catTab=t;
+  document.querySelectorAll(".home-tab").forEach(function(b){ b.classList.toggle("active", b.getAttribute("data-tab")===t); });
+  applyCatalog();
+}
+function applyCatalog(){
   var any=false;
-  document.querySelectorAll(".catalog .entry").forEach(function(e){
-    var show = !q || (e.getAttribute("data-search")||"").indexOf(q)>=0;
+  document.querySelectorAll(".catalog .kc").forEach(function(e){
+    var show=(!catQ || (e.getAttribute("data-search")||"").indexOf(catQ)>=0) && (catTab==="all" || e.getAttribute("data-status")===catTab);
     e.style.display = show ? "" : "none"; if(show) any=true;
   });
   var none=document.getElementById("catNone");
@@ -327,14 +285,17 @@ function libraryHTML(){
     '<p>Generate one with your AI coding agent using the course-builder skill, or upload a course file you already have.</p>'+
     '<div class="empty-actions"><button class="btn btn-dark" onclick="openGenerate()">'+IC.spark+' Generate course</button>'+
     '<button class="btn" onclick="pickFile()">'+IC.upload+' Upload course</button></div></div>';
-  return shellOpen("library")+'<main><div class="page" id="dropzone">'+
-    '<div class="masthead"><div><h1 class="page-h">My Learning</h1>'+
-    '<p class="page-sub">'+(courses.length?courses.length+' course'+(courses.length===1?"":"s")+' on your shelf':"Your shelf is empty")+'</p></div>'+
-    '<div class="head-actions">'+
-    '<button class="btn" onclick="pickFile()">'+IC.upload+' Upload course</button>'+
-    '<button class="btn btn-dark" onclick="openGenerate()">'+IC.spark+' Generate course</button></div></div>'+
+  catQ=""; catTab="all";
+  const tab=(k,l)=>'<button class="home-tab'+(k==="all"?" active":"")+'" data-tab="'+k+'" onclick="setCatTab(\''+k+'\')">'+l+'</button>';
+  return shellOpen("library")+'<main><div class="page home" id="dropzone">'+
+    '<div class="home-head"><div><h1 class="home-h">Welcome back</h1>'+
+    '<p class="home-sub">'+(courses.length?courses.length+' course'+(courses.length===1?"":"s")+' on your shelf':"Your shelf is empty")+'</p></div>'+
+    '<button class="btn home-upload" onclick="pickFile()">'+IC.upload+' Upload course</button></div>'+
+    '<label class="home-search">'+IC_SEARCH+'<input type="text" placeholder="What would you like to learn?" oninput="filterCatalog(this.value)">'+
+    '<button class="btn btn-dark" type="button" onclick="openGenerate()">Create course '+IC.arrow+'</button></label>'+
     '<input type="file" id="fileInput" accept=".json,application/json" multiple style="display:none" onchange="onUploadFiles(this.files)">'+
-    (courses.length ? '<div class="catalog">'+cards+'</div><p id="catNone" class="cat-none" style="display:none">No courses match your search.</p>' : empty)+
+    (courses.length ? '<div class="home-tabs">'+tab("all","All")+tab("progress","In Progress")+tab("new","Not Started")+tab("done","Completed")+'</div>'+
+      '<div class="catalog">'+cards+'</div><p id="catNone" class="cat-none" style="display:none">No courses match.</p>' : empty)+
     '</div></main></div></div>';
 }
 
@@ -362,16 +323,14 @@ function courseTabs(c){
   const v=view.name;
   const due=dueCards(c).length, nNotes=noteCount(c);
   const tab=(active,on,icon,label,badge)=>
-    '<button class="ctab'+(active?" active":"")+'" onclick="'+on+'">'+icon+'<span>'+label+'</span>'+
+    '<button class="ctab'+(active?" active":"")+'" onclick="'+on+'"><span>'+label+'</span>'+
     (badge?' <span class="due">'+badge+'</span>':"")+'</button>';
   return '<nav class="ctabs">'+
     tab(v==="outline"||v==="lesson"||v==="quiz","openOutline()",IC.book,"Outline","")+
-    tab(v==="map","openMap()",IC.map,"Map","")+
     tab(v==="projects"||v==="project","openProjects()",IC.wrench,"Projects","")+
     tab(v==="review","openReview()",IC.brain,"Review",due)+
     ((c.glossary||[]).length?tab(v==="glossary","openGlossary()",IC.book,"Glossary",""):"")+
     tab(v==="notes","openNotes()",IC.note,"Notes",nNotes)+
-    tab(v==="certificate","openCertificate()",IC.award,"Certificate","")+
   '</nav>';
 }
 // Compact circular progress ring (course header), matching the mockup.
@@ -389,44 +348,38 @@ function courseTopbar(c){
   else if(home) back = '<button class="back" onclick="openLibrary()">'+IC.chevL+' All courses</button>';
   else back = '<button class="back" onclick="openOutline()">'+IC.chevL+' Back to outline</button>';
   return '<div class="coursehead">'+
-    '<header class="topbar">'+
-    '<div class="tb-left">'+back+'</div>'+
-    '<div class="tb-center"><div class="tb-title">'+esc(c.title)+'</div>'+
-    '<div class="tb-sub">'+c.modules.length+' modules · '+totalLessons(c)+' lessons</div></div>'+
-    '<div class="tb-right"><div class="prog-badge">'+progRing(pct(c))+'<span class="prog-meta"><b>'+pct(c)+'%</b><i>complete</i></span></div></div>'+
-    '</header>'+
-    courseTabs(c)+
+    '<div class="chead"><div class="ch-left">'+back+'</div>'+courseTabs(c)+
+    '<div class="ch-right">'+pct(c)+'% complete</div></div>'+
     '</div>';
 }
 function courseSidebar(c){
-  let h='<aside><div class="side-label">Course outline</div>';
-  const d=getDone(c.slug);
-  const exp=getExpanded(c.slug);
+  const d=getDone(c.slug), exp=getExpanded(c.slug), p=pct(c);
   const curMid=(view.name==="lesson"||view.name==="quiz") ? view.mid : null;
+  let h='<aside><button class="side-title" onclick="openOutline()">'+esc(c.title)+'</button>'+
+    '<div class="side-prog"><div class="side-bar"><span style="width:'+p+'%"></span></div><b>'+p+'%</b></div>'+
+    '<label class="side-search">'+IC_SEARCH+'<input type="text" placeholder="Search Content" oninput="filterSide(this.value)"></label>';
   c.modules.forEach((m,i) => {
     const open = exp.has(m.id) || m.id===curMid;
-    const md = m.lessons.length>0 && m.lessons.every(l => d.has(l.id));
-    const badge = open ? '<span class="mod-num cur">'+(i+1)+'</span>'
-                : md ? '<span class="mod-num done">'+IC.check+'</span>'
-                : '<span class="mod-num">'+(i+1)+'</span>';
     h+='<div class="mod-acc'+(open?" open":"")+'">'+
-      '<button class="mod-head" onclick="toggleModule(\''+m.id+'\')">'+badge+
+      '<button class="mod-head" onclick="toggleModule(\''+m.id+'\')"><span class="mod-num">'+(i+1)+'.</span>'+
       '<span class="mod-name">'+esc(m.title)+'</span>'+
-      '<span class="chev'+(open?" down":"")+'">'+IC.chevR+'</span></button>';
-    if(open){
-      h+='<div class="mod-lessons">';
-      m.lessons.forEach((l,j) => {
-        const cur = view.name==="lesson" && view.lid===l.id;
-        const ld = d.has(l.id);
-        h+='<button class="sub-lesson'+(cur?" current":"")+'" onclick="openLesson(\''+m.id+'\',\''+l.id+'\')">'+
-          '<span class="sub-num'+(ld?" done":"")+'">'+(ld?IC.check:(j+1))+'</span>'+
-          '<span class="sub-name">'+esc(l.title)+typeTag(l)+'</span></button>';
-      });
-      h+='</div>';
-    }
-    h+='</div>';
+      '<span class="chev'+(open?" down":"")+'">'+IC.chevR+'</span></button><div class="mod-lessons">';
+    m.lessons.forEach(l => {
+      const cur = view.name==="lesson" && view.lid===l.id;
+      const ld = d.has(l.id);
+      h+='<button class="sub-lesson'+(cur?" current":"")+'" onclick="openLesson(\''+m.id+'\',\''+l.id+'\')">'+
+        '<span class="sub-dot'+(ld?" done":"")+'">'+(ld?IC.check:"")+'</span>'+
+        '<span class="sub-name">'+esc(l.title)+'</span></button>';
+    });
+    h+='</div></div>';
   });
   return h+'</aside>';
+}
+function filterSide(q){
+  q=(q||"").trim().toLowerCase();
+  const a=document.querySelector(".layout>aside"); if(!a) return;
+  a.classList.toggle("searching", !!q);
+  a.querySelectorAll(".sub-lesson").forEach(function(b){ b.style.display = !q || b.textContent.toLowerCase().indexOf(q)>=0 ? "" : "none"; });
 }
 function studyPlanHTML(c){
   const plan=c.studyPlan;
@@ -475,26 +428,72 @@ function upNextHTML(c){
   return '<div class="upnext"><h2 class="upnext-h">'+(d.size?"Continue learning":"Start learning")+'</h2>'+
     '<div class="up-grid">'+cards+'</div></div>';
 }
-function outlineHTML(c){
-  const d=getDone(c.slug);
-  let h='<div class="card"><h1 class="course-h">'+esc(c.title)+'</h1><p class="course-meta">'+esc(c.subtitle||"")+'</p>';
-  h+=includedHTML(c);
-  h+=upNextHTML(c);
-  h+=studyPlanHTML(c);
-  c.modules.forEach((m,mi) => {
-    h+='<div class="module-block" id="blk-'+m.id+'"><h2 class="module-title">Module '+(mi+1)+': '+esc(m.title)+'</h2>';
-    m.lessons.forEach((l,li) => {
-      const done=d.has(l.id);
-      h+='<div class="lesson-row'+(done?" done":"")+'" onclick="openLesson(\''+m.id+'\',\''+l.id+'\')">'+
-        '<span class="lnum">'+(done?IC.check:(li+1))+'</span><span class="lesson-name">'+esc(l.title)+typeTag(l)+'</span>'+
-        '<span class="start">'+(done?"Review":"Start")+' '+IC.arrow+'</span></div>';
+function landingStart(){
+  const c=cur(), d=getDone(c.slug);
+  for(const m of c.modules) for(const l of m.lessons) if(!d.has(l.id)){ openLesson(m.id,l.id); return; }
+  const m=c.modules[0]; if(m && m.lessons[0]) openLesson(m.id,m.lessons[0].id);
+}
+function roadmapExpand(){
+  const ds=[...document.querySelectorAll(".rm-mod")]; const open=!ds.every(x=>x.open);
+  ds.forEach(x=>{ x.open=open; });
+}
+function filterRoadmap(q){
+  q=(q||"").trim().toLowerCase();
+  document.querySelectorAll(".rm-mod").forEach(function(dt){
+    let any=false;
+    dt.querySelectorAll(".rm-lesson").forEach(function(r){
+      const show=!q || r.textContent.toLowerCase().indexOf(q)>=0;
+      r.style.display=show?"":"none"; if(show) any=true;
     });
-    h+='<div class="lesson-row" onclick="openQuiz(\''+m.id+'\')"><span class="lnum quiz-num">'+IC.quiz+'</span>'+
-      '<span class="lesson-name">Module quiz</span><span class="start">Start '+IC.arrow+'</span></div></div>';
+    dt.style.display=any?"":"none";
+    if(q && any) dt.open=true;
   });
-  h+=nextStepsHTML(c);
-  h+=sourcesHTML(c);
-  return h+'</div>';
+}
+function outlineHTML(c){
+  const d=getDone(c.slug), k=courseCounts(c), p=pct(c);
+  const nq=c.modules.filter(m=>m.quiz && m.quiz.questions && m.quiz.questions.length).length;
+  const inc=(icon,b,rest)=>'<li>'+icon+'<span><b>'+b+'</b> '+rest+'</span></li>';
+  let h='<section class="hero"><div class="hero-in"><div class="hero-main">'+
+    '<nav class="bc"><a onclick="openLibrary()">My Learning</a>'+IC.chevR+'<span>'+esc(c.title)+'</span></nav>'+
+    '<div class="hero-meta">'+(c.difficulty?'<span class="hero-pill">'+esc(c.difficulty)+'</span>':"")+
+    (k.hours?'<span>'+k.hours+'h</span>':"")+'<span>'+p+'% complete</span></div>'+
+    '<h1 class="hero-h">'+esc(c.title)+'</h1><p class="hero-sub">'+esc(c.subtitle||"")+'</p>'+
+    '<div class="hero-cta"><button class="btn btn-dark" onclick="landingStart()">'+(d.size?"Continue Learning":"Start Learning")+'</button>'+
+    '<button class="btn hero-ghost" onclick="document.getElementById(\'roadmap\').scrollIntoView({behavior:\'smooth\'})">Course Content &darr;</button></div>'+
+    '</div><div class="hero-card"><h3>What\'s included</h3><ul>'+
+    inc(IC.doc, k.lessons+' lessons', 'across '+c.modules.length+' modules')+
+    (nq?inc(IC.quiz, nq+' quizzes', 'with instant feedback'):"")+
+    (k.challenges?inc(IC.bolt, k.challenges+' challenges', 'with hints and solutions'):"")+
+    (k.projects?inc(IC.wrench, k.projects+' projects', 'to build'):"")+
+    '</ul></div></div></section>';
+  h+='<section class="sec">';
+  if((c.outcomes||[]).length) h+='<div class="learn"><h2>What you\'ll learn</h2><ul>'+
+    c.outcomes.map(o=>'<li><span class="ck">'+IC.check+'</span><span>'+esc(o)+'</span></li>').join("")+'</ul></div>';
+  h+='<div class="about">'+
+    (c.audience?'<div><h3>Who it\'s for</h3><p>'+esc(c.audience)+'</p></div>':"")+
+    ((c.prerequisites||[]).length?'<div><h3>Prerequisites</h3><ul>'+c.prerequisites.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></div>':"")+
+    '</div></section>';
+  h+='<section class="roadmap" id="roadmap"><div class="rm-in">'+
+    '<div class="rm-head"><h2>Learning Roadmap</h2><span>'+k.lessons+' Lessons'+(nq?' &bull; '+nq+' Quizzes':"")+'</span></div>'+
+    '<div class="rm-tools"><label class="rm-search">'+IC_SEARCH+'<input type="text" placeholder="Search Lessons" oninput="filterRoadmap(this.value)"></label>'+
+    '<button class="rm-expand" onclick="roadmapExpand()">Expand All &#8597;</button></div>';
+  c.modules.forEach((m,mi) => {
+    h+='<details class="rm-mod" id="blk-'+m.id+'"'+(mi===0?" open":"")+'><summary><span class="rm-n">'+(mi+1)+'.</span>'+
+      '<span class="rm-t">'+esc(m.title)+'</span><span class="chev">'+IC.chevR+'</span></summary>'+
+      (m.summary?'<p class="rm-sum">'+esc(m.summary)+'</p>':"");
+    m.lessons.forEach(l => {
+      const done=d.has(l.id);
+      h+='<div class="rm-lesson" onclick="openLesson(\''+m.id+'\',\''+l.id+'\')"><span class="rm-dot'+(done?" done":"")+'">'+(done?IC.check:"")+'</span>'+
+        '<a>'+esc(l.title)+'</a>'+typeTag(l)+'</div>';
+    });
+    h+='<div class="rm-lesson" onclick="openQuiz(\''+m.id+'\')"><span class="rm-dot"></span><a>Module quiz</a></div></details>';
+  });
+  h+='</div></section>';
+  const faq=(c.faq||[]).map(f=>'<details class="faq"><summary>'+esc(f.q)+'</summary><div>'+marked.parse(String(f.a||""))+'</div></details>').join("");
+  h+='<section class="sec tail">'+studyPlanHTML(c)+
+    (faq?'<div class="included"><div class="inc-faq"><h3>FAQ</h3>'+faq+'</div></div>':"")+
+    nextStepsHTML(c)+sourcesHTML(c)+'</section>';
+  return h;
 }
 function lessonHTML(c){
   const m=findModule(c,view.mid), l=findLesson(c,view.mid,view.lid);
@@ -503,15 +502,10 @@ function lessonHTML(c){
   const d=getDone(c.slug).has(l.id);
   const s=seqFor(c), i=seqIndex();
   const mi=c.modules.indexOf(m)+1, li=m.lessons.findIndex(x=>x.id===l.id)+1;
-  return '<div class="card"><div class="crumb">Module '+mi+' · Lesson '+li+'</div>'+
+  return '<div class="card lesson"><nav class="bc"><a onclick="openLibrary()">My Learning</a>'+IC.chevR+'<a onclick="openOutline()">'+esc(c.title)+'</a>'+IC.chevR+'<span>'+esc(m.title)+'</span></nav>'+
     '<h1 class="lesson-h1">'+esc(l.title)+typeTag(l)+'</h1>'+
     (objs?'<ul class="obj">'+objs+'</ul>':"")+'<hr class="rule">'+
     '<article class="read">'+marked.parse(body)+'</article>'+basedOnHTML(c,l)+
-    '<div class="tutor"><p class="tutor-h">'+IC.spark+' Ask about this lesson</p>'+
-    '<p class="tutor-p">Type a question and we\'ll bundle it with this lesson\'s content so you can paste it into your AI assistant for a contextual answer. (The hosted version answers inline.)</p>'+
-    '<div class="tutor-row"><input id="tutorQ" type="text" placeholder="e.g. Can you explain that example differently?" '+
-    'onkeydown="if(event.key===\'Enter\')askTutor(\''+m.id+'\',\''+l.id+'\')">'+
-    '<button id="tutorAsk" class="btn btn-dark" onclick="askTutor(\''+m.id+'\',\''+l.id+'\')">'+IC.copy+' Copy with lesson</button></div></div>'+
     '<div class="pager">'+
       '<button class="btn" '+(i<=0?"disabled":"")+' onclick="goPrev()">'+IC.chevL+' Previous</button>'+
       '<button class="btn btn-dark'+(d?" done":"")+'" onclick="toggleDone(\''+l.id+'\')">'+(d?IC.check+" Completed":"Mark as done")+'</button>'+
@@ -1006,16 +1000,12 @@ function courseCounts(c){
 }
 function includedHTML(c){
   const k=courseCounts(c);
-  const tile=(v,label)=> v ? '<div class="inc-tile"><b>'+v+'</b><span>'+label+'</span></div>' : "";
   const list=(title,arr)=> arr && arr.length ? '<div class="inc-col"><h3>'+title+'</h3><ul>'+arr.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></div>' : "";
-  const faq=(c.faq||[]).map(f=>'<details class="faq"><summary>'+esc(f.q)+'</summary><div>'+marked.parse(String(f.a||""))+'</div></details>').join("");
-  return '<div class="included"><div class="inc-tiles">'+
-    tile(k.lessons,"Lessons")+tile(k.quizzes,"Quizzes")+tile(k.challenges,"Challenges")+tile(k.playgrounds,"Playgrounds")+
-    tile(k.illustrations,"Illustrations")+tile(k.projects,"Projects")+tile(k.hours?k.hours+"h":0,"Duration")+
-    (c.difficulty?'<div class="inc-tile"><b class="cap">'+esc(c.difficulty)+'</b><span>Level</span></div>':"")+'</div>'+
+  return '<div class="included"><p class="inc-meta">'+
+    [c.difficulty?esc(c.difficulty):"",k.lessons+" lessons",k.projects?k.projects+" projects":"",k.hours?k.hours+"h":""].filter(Boolean).join(" · ")+'</p>'+
     (c.audience?'<p class="inc-aud"><b>Who it\'s for:</b> '+esc(c.audience)+'</p>':"")+
     '<div class="inc-cols">'+list("What you'll learn",c.outcomes)+list("Prerequisites",c.prerequisites)+'</div>'+
-    (faq?'<div class="inc-faq"><h3>FAQ</h3>'+faq+'</div>':"")+'</div>';
+    '</div>';
 }
 
 function buildDiagram(spec){
@@ -1413,7 +1403,10 @@ function render(){
   else main=outlineHTML(c);
   const lang=c.language||"en";
   const dir=RTL_LANGS.indexOf(lang.toLowerCase().split("-")[0])>=0?"rtl":"ltr";
-  app.innerHTML = courseTopbar(c)+'<div class="layout">'+courseSidebar(c)+'<main lang="'+esc(lang)+'" dir="'+dir+'">'+main+'</main></div>';
+  const mainTag='<main lang="'+esc(lang)+'" dir="'+dir+'"';
+  app.innerHTML = view.name==="outline" ? courseTopbar(c)+mainTag+' class="landing">'+main+'</main>'
+    : courseTopbar(c)+'<div class="layout">'+courseSidebar(c)+mainTag+'>'+main+'</main></div>';
+  const curSub=document.querySelector(".sub-lesson.current"); if(curSub) curSub.scrollIntoView({block:"nearest"});
   if(view.name==="quiz") mountQuiz(c);
   if(view.name==="lesson") enhanceLesson();
   afterRender();

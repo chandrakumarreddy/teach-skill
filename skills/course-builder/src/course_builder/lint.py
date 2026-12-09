@@ -141,6 +141,9 @@ def lint_course(course: Course) -> list[LintIssue]:
                 continue
 
             interactive = _interactive_count(blocks)
+            if kind in ("lesson", "case-study") and "<figure" not in body and "```diagram" not in body:
+                issues.append(LintIssue(lid, title, "warn",
+                                        "no diagram; every lesson needs at least one (see references/diagrams/README.md)"))
             if interactive < TARGET_INTERACTIVE:
                 issues.append(LintIssue(lid, title, "warn",
                     f"only {interactive} interactive widget(s); aim for {TARGET_INTERACTIVE}+ per lesson "

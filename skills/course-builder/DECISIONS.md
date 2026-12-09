@@ -17,3 +17,7 @@
 - 2026-12-09: Optional `glossary` [{term, definition}] in course.json; terms get a Glossary tab and join the review deck — why: one term list feeds both; not: in-lesson tooltips
 - 2026-12-09: Anki export is a tab-separated text download built in the viewer from the review deck — why: Anki imports it natively, works offline; not: .apkg or a CLI command
 - 2026-12-09: Prose floor counts 2 chars as a word in unspaced scripts (Han, kana, Thai, Lao, Khmer, Myanmar) — why: \w+ counted a whole CJK sentence as one word
+- 2026-12-09: ingest reads .excalidraw: text to sources/<id>.md, one SVG per drawing to sources/<id>-figures/; lessons place them with `::figure s1/f007 | caption` — why: source drawings beat redrawn ones; not: pasting SVG into lessons
+- 2026-12-09: Self-drawn diagrams are static whiteboard-style SVG (pastel fills, thin dark outlines); stepped player only for state changes — why: user prefers the Excalidraw look; not: animated SVG by default
+- 2026-12-09: llm-foundations is the reference course: references/reference-course.md (structure) + references/diagrams/ (15 exemplar SVGs) bind every course, any input — why: user wants same structure and graphics always; supersedes Excalidraw-only framing
+- 2026-12-09: A lesson or case-study with no diagram is a lint warning — why: reference course has one in every teaching lesson; not: error, sample course would fail

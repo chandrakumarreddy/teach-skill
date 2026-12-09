@@ -235,22 +235,49 @@ Aim high on **visual density**: the courses learners perceive as highest-quality
 (roadmap.sh, educative, etc.) put a figure next to almost every concept. Target at least one
 diagram per lesson, and several in a concept-heavy lesson — each illustrating a distinct idea
 and carrying a one-line caption. The bar is "would a figure here save the reader effort?",
-and for most technical concepts the answer is yes. Prefer the interactive stepped player for
-anything sequential (a lookup, a handshake, a request lifecycle) so the reader can step
-through it.
+and for most technical concepts the answer is yes.
 
-How to author them (these render in the viewer as-is):
+The standard is the exemplar set in `references/diagrams/` (open `gallery.html`). It applies
+to every course, whatever it was built from. Before drawing, pick the exemplar whose pattern
+fits and read its SVG.
+
+If an ingested source came with its own drawings, place the original with
+`::figure s1/f007 | caption` instead of redrawing it. Write the caption yourself: one sentence
+stating what the reader should take from it.
+
+### Diagram style
+
+Every diagram should look like a clean whiteboard sketch drawn by a good lecturer. Learners
+judged that look far better than dense, animated, heavily coloured diagrams.
+
+- **Static by default.** No animation. Reach for the stepped player only when the lesson is
+  about a state changing step by step.
+- **White background, no frame, no gradients, no shadows.**
+- **Outlines:** `stroke='#1e1e1e'`, `stroke-width='1.5'`, round caps and joins.
+- **Boxes:** rounded rectangles (`rx` 8 to 12). Diamonds for a process or decision, ellipses
+  for data or state.
+- **Fills carry meaning, one colour per role, at most four in a diagram:** green `#b2f2bb`
+  (result, final, correct), blue `#a5d8ff` (data, input), yellow `#ffec99` (process, the
+  step in focus), red `#ffc9c9` (error, removed), purple `#d0bfff` (model part), grey
+  `#e9ecef` (neutral, before). Leave secondary boxes unfilled.
+- **Arrows:** a thin straight line with an open two-stroke head. Left to right or top to
+  bottom. No crossing arrows; reroute or split the diagram.
+- **Text:** `font-family:inherit`, colour `#1e1e1e`, 16 to 20px for labels, 24 to 28px for
+  one optional title, 13 to 14px grey `#868e96` for side notes. Two to four words per
+  label. Centre labels in their boxes.
+- **Space:** at least 40px between shapes and 16px of padding inside a box. If a label does
+  not fit, widen the box. Never shrink the text.
+- **Size:** at most about 12 shapes. More than that means two diagrams.
+- **Real values, not placeholders:** show the actual tokens, numbers and names from the
+  lesson's worked example, as the source drawings do.
+
+Authoring mechanics (these render in the viewer as-is):
 
 - Embed a self-contained inline `<svg>` directly in the lesson markdown, wrapped in
   `<figure class="diagram"> … <figcaption>one-line takeaway</figcaption></figure>`.
-- Animate to show *change over time* — tokens flowing through a pipeline, a pointer
-  advancing, states transitioning. Prefer SMIL (`<animate>`, `<animateTransform>`) or a
-  `<style>` block with `@keyframes` **inside** the SVG. No external CSS, JS, or images.
-- Keep it legible: a clear `viewBox`, system-font labels, the course palette
-  (ink `#18181B`, accent `#FACC15`, a calm blue/indigo for motion), generous spacing.
+- Set a tight `viewBox` around the drawing with about 12px of margin. No external CSS, JS,
+  or images.
 - Add an `aria-label` (and a `role="img"`) describing what the diagram shows.
-- The animation should illustrate the idea, not distract: a few seconds, looping,
-  smooth. If a static diagram explains it just as well, a static SVG is fine.
 
 A diagram earns its place when a learner could glance at it and restate the concept.
 
