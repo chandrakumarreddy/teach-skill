@@ -23,3 +23,4 @@
 - 2026-12-09: A lesson or case-study with no diagram is a lint warning — why: reference course has one in every teaching lesson; not: error, sample course would fail
 - 2026-12-09: Viewer UI font is Inter, shipped as five Latin woff2 weights in static/fonts and inlined at build — why: user request, stays offline; not: Google Fonts link; supersedes Plus Jakarta Sans
 - 2026-12-10: Diagram style numbers in pedagogy.md follow the exemplars (stroke 1.2-1.5, rx 4-12, viewBox <=900); static also for sequences — why: cold-start proof found rules contradicting exemplars
+- 2026-12-10: Viewer home: greeting, dark featured-course panel (next lesson + module path), Library grid with hashed-hue covers and a create tile — why: user asked for a far better home screen
